@@ -49,15 +49,25 @@ Neben dem eigentlichen Skript (`docs/`) gibt es:
 - **Struktur pro Unterkapitel:**
   - Nummerierte Abschnitte `## 1.`, `## 2.`, …
   - Bullet-Listen mit **fett gesetztem Lead-Begriff**: `* **Begriff**: Erklärung`.
-  - Am Ende häufig eine **„Zusammenfassung – Wichtigste Takeaways"** mit ✅-Bullets.
+  - Am Ende häufig eine **„Zusammenfassung: Wichtigste Takeaways"** mit ✅-Bullets.
 - **Konzept vor Code:** erst das Prinzip erklären, dann ein Beispiel. Nicht mit Syntax
   einsteigen.
+- **Keine Gedankenstriche:** weder `–` noch `—` noch ` - ` als Satzzeichen. Stattdessen
+  kurze Sätze, Punkt oder Komma. Bindestriche in Komposita (`Box-Modell`) sind in Ordnung.
+  Auch sonst keine Stilmittel, die sofort nach KI-generiertem Text klingen.
+- **Abkürzungen** beim ersten Vorkommen ausschreiben.
+- **Mehrere Ansätze gleichwertig zeigen:** Wo die Praxis mehrere etablierte Wege kennt,
+  keinen als den einzig richtigen darstellen. Beispiel CSS: semantisches Styling ohne
+  Klassen, BEM und Utility-First nebeneinander mit ihrem Einsatzzweck vorstellen, keine
+  Klassen forcieren.
 - **Cross-Referenzen** zwischen Kapiteln sind erwünscht („→ Kapitel 5"), aber sie
   koppeln an die Reihenfolge – siehe Gotchas.
 - **Altitude / Tiefe:** Dies ist eine **Vorlesung**, kein vollständiges Referenzhandbuch.
   Grundlagen erklären, aber Studierende dürfen Details (vollständige HTML-Tag-Listen,
   jede CSS-Property) selbst nachschlagen. Im Zweifel: **Prinzip + ein gutes Beispiel**
-  statt erschöpfender Aufzählung.
+  statt erschöpfender Aufzählung. **Kürzen heißt:** Kataloge und Syntaxvarianten auslagern,
+  nicht Kernbegriffe weglassen. Etablierte Grundbegriffe (z. B. der Spezifitätswert in CSS)
+  bleiben drin, auch wenn der Katalog gekürzt wird.
 
 ## Formatierungs-Konventionen
 
