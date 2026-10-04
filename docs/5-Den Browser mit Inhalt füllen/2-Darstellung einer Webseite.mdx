@@ -1,25 +1,22 @@
 ---
 sidebar_position: 2
 title: "2. Darstellung einer Webseite"
-description: "In diesem Abschnitt behandeln wir, wie die Darstellung einer Webseite beeinflusst werden kann."
+description: "Wie CSS das Aussehen einer Webseite bestimmt: Box-Modell, Kaskade und Spezifität, Einheiten, Layout mit Flexbox und Grid sowie Responsive Design."
 ---
 
 import LiveCss from "@site/src/components/LiveCode/LiveCss";
-import { Accordion, Heading, Content } from "@mittwald/flow-react-components";
 
-## 1. Grundsätzliche Funktionsweise von CSS
+## 1. Warum CSS?
 
-### Was ist CSS?
+HTML beschreibt, **was** auf einer Seite steht: Überschrift, Absatz, Navigation, Formular. Wie das aussieht, also Farben, Abstände, Schrift und Anordnung, ist eine eigene Frage. Würdest du beides vermischen, müsstest du für ein neues Design jede einzelne HTML-Datei anfassen. Deshalb gibt es **CSS**, kurz für **Cascading Style Sheets**. CSS trennt die Darstellung von der Struktur.
 
-* **CSS** steht für Cascading Style Sheets
-* **Strukturierung**: HTML strukturiert den Inhalt
-* **Gestaltung**: CSS wird verwendet, um das Aussehen und Layout des Inhalts zu gestalten
-* **Kontrolle**: CSS kann Farben, Schriftarten, Abstände, Layouts und vieles mehr steuern
-* **Deklaration**: Eine Deklaration in CSS besteht aus einem Selektor und einer Regel:
-    * **Selektor**: Welches HTML-Element soll gestylt werden?
-    * **Regel**: Welche Stileigenschaften sollen angewendet werden?
-* Woher das "Cascading" kommt, wird später erklärt (Vererbung, Spezifität)
+* **Struktur (HTML)**: Bedeutung und Gliederung des Inhalts
+* **Darstellung (CSS)**: Aussehen und Anordnung dieses Inhalts
+* **Wartbarkeit**: Ein Stylesheet gestaltet beliebig viele Seiten. Ein neues Farbschema ist eine Änderung an genau einer Stelle.
 
+Woher das „Cascading“ im Namen kommt, klären wir in Abschnitt 3.
+
+Eine CSS-Regel besteht aus einem **Selektor** (welche Elemente sind gemeint?) und einem Block von **Deklarationen** im Format `Eigenschaft: Wert`. Ändere im Beispiel die Farbe oder ergänze `text-align: center;`:
 
 <LiveCss initialHtml={`
 <h1>Das ist eine Überschrift</h1>
@@ -30,797 +27,245 @@ h1 {
 }
 `} />
 
+Im Normalfall liegt CSS in einer **eigenen Datei**, die im `<head>` eingebunden wird. So nutzen alle Seiten eines Projekts dasselbe Stylesheet, und der Browser muss es nur einmal laden und kann es zwischenspeichern:
 
-### Wie der Browser CSS anwendet (Rendering Pipeline)
-
-* **DOM** (Document Object Model) wird aus HTML geparst
-* **CSSOM** (CSS Object Model) wird aus CSS geparst
-* **Render Tree**: DOM + berechnete Styles (nur sichtbare Elemente)
-* **Layout**: Positionierung und Größe der Elemente
-* **Painting & Compositing**: Pixel auf dem Bildschirm malen, Ebenen zusammenfügen
-
-### CSS-Box-Modell
-
-* Das CSS-Box-Modell basiert auf der Idee, dass jedes Element als rechteckige Box dargestellt wird.
-* Text, Bilder, Buttons --> alles sind Rechtecke
-* Rechtecke lassen sich einfacher berechnen, anordnen und darstellen
-* Selbst runde Formen werden intern in Rechtecke gepackt
-* Das ist historisch so entstanden, weil Browser Rendering-Engines sehr effizient mit Rechtecken arbeiten können
-
-:::warning
-
-Auto Vergleich incoming
-
-:::
-
-* Jede Box besteht aus konzentrischen Bereichen (von innen nach außen aufgezählt):
-    1. Content Box: _Der Passagier eines Kfz_
-        * Der eigentliche Inhalt: Text, Bild, Video, etc.
-    2. Padding Box: _Die Knautschzone eines Kfz_
-        * Der "Innenabstand" zwischen Inhalt und Rahmen
-        * Hintergrundfarbe (`background-color`) und Hintergrundbilder (`background-image`) erstrecken sich bis zum Rand des Paddings
-        * Padding zählt (standardmäßig) zur Gesamtgröße hinzu
-    3. Border Box: _Die Karrosse_
-        * (sichtbarer) Rahmen um Content + Padding
-        * Rahmen zählt (standardmäßig) zur Gesamtgröße hinzu
-    4. Margin Box: _Der Sicherheitsabstand zum nächsten Kfz_
-        * Der "Außenabstand" zur nächsten Box
-        * Margins sind *transparent* und beeinflussen nur den Abstand - Hintergrundfarbe und -bilder reichen *nicht* ins Margin hinein
-
-* Die Gesamtgröße einer Box wird (standardmäßig) durch die Summe dieser vier Bereiche bestimmt.
-
-<LiveCss initialHtml={`
-<div class="margin">
-  Margin
-  <div class="border">
-    Border
-    <div class="padding">
-      Padding
-      <div class="content">
-        Content
-      </div>
-    </div>
-  </div>
-</div>
-`} initialCss={`
-.margin {
-  background: yellow;
-  padding: 30px;
-}
-
-.border {
-  background: blue;
-  padding: 30px;
-  color: white;
-}
-
-.padding {
-  background: purple;
-  padding: 30px;
-}
-
-.content {
-  background: #86efac;
-  text-align: center;
-  font-weight: bold;
-  padding: 30px;
-  color: black;
-}
-`} />
-
-
-![Bild, dass das Box Modell anhand des Inspectors der Developer Console im Browser zeigt](/img/3-Sprachen%20und%20Methoden%20des%20Internets/box-modell.png)
-
-#### Box-Sizing
-
-* Dem einen oder anderen ist vielleicht aufgefallen, dass ich im letzten Abschnitt häufiger "(standardmäßig)" geschrieben habe.
-* Das liegt daran, dass es eine wichtige CSS-Eigenschaft gibt, die das Verhalten des Box-Modells beeinflusst:
-* Die Property `box-sizing` bestimmt, wie die Gesamtgröße einer Box berechnet wird und hat zwei Hauptwerte:
-    * Beispiel: ein `div` kriegt folgende Eigenschaften `width: 200px; padding: 20px; border: 5px;`
-    * `content-box`: tatsächliche Breite = `200 + 20*2 + 5*2 = 250px`, Standardwert
-    * `border-box`: tatsächliche Breite = `200px` (`width` inkludiert Padding und Border)
-
-* Häufig angewandt: `* { box-sizing: border-box; }` am Anfang des CSS setzen, um konsistentes Verhalten zu gewährleisten
-
-:::info Margin-Collapsing
-
-* Wenn zwei vertikale Margins aufeinandertreffen, kollabieren sie zu einer einzigen Margin, die der größeren der beiden entspricht.
-    * Beispiel: Ein `div` mit `margin-bottom: 20px` gefolgt von einem anderen `div` mit `margin-top: 30px` hat insgesamt nur `30px` Abstand zwischen ihnen, nicht `50px`.
-* Dies gilt nur für vertikale Margins zwischen Block-Elementen.
-* Kann durch bestimmte CSS-Eigenschaften (z.B. `padding`, `border`, `overflow`) verhindert werden.
-<Accordion>
-    <Heading>Beispiel für Margin-Collapsing</Heading>
-    <Content>
-        <LiveCss initialHtml={`
-<div class="demo">
-  <div class="left">
-    <h4>Mit Collapsing</h4>
-    <div class="box box1">Box 1</div>
-    <div class="box box2">Box 2</div>
-    <p class="note">Abstand: 40px</p>
-  </div>
-
-          <div class="right">
-            <h4>Ohne Collapsing</h4>
-            <div class="box">Box 1</div>
-            <div class="visual-40">margin-bottom: 40px</div>
-            <div class="visual-20">margin-top: 20px</div>
-            <div class="box">Box 2</div>
-            <p class="note">Abstand: 60px</p>
-          </div>
-        </div>
-`} initialCss={`
-.demo {
-  display: flex;
-  gap: 20px;
-}
-
-        .left, .right {
-          flex: 1;
-          padding: 10px;
-          border: 2px dashed #ccc;
-        }
-
-        h4 {
-          margin: 0 0 10px 0;
-        }
-
-        .box {
-          background: lightblue;
-          padding: 15px;
-          border: 2px solid blue;
-          text-align: center;
-        }
-
-        /* Links: Margins kollabieren */
-        .box1 { margin-bottom: 40px; }
-        .box2 { margin-top: 20px; }
-
-        /* Rechts: Margins visualisiert */
-        .visual-40 {
-          height: 40px;
-          background: rgba(255, 0, 0, 0.2);
-          border: 1px dashed red;
-          text-align: center;
-          font-size: 0.8rem;
-        }
-
-        .visual-20 {
-          height: 20px;
-          background: rgba(0, 0, 255, 0.2);
-          border: 1px dashed blue;
-          text-align: center;
-          font-size: 0.8rem;
-        }
-
-        .note {
-          margin-top: 10px;
-          padding: 5px;
-          background: lightyellow;
-          text-align: center;
-          font-size: 0.9rem;
-        }
-`} />
-    </Content>
-</Accordion>
-
-:::
-
-#### Display-Typen
-
-*  Die `display`-Eigenschaft bestimmt, wie ein Element im Layout dargestellt wird.
-    * `block`: Nimmt die volle Breite ein, beginnt auf einer neuen Zeile (Standard bei z.B. `<div>`, `<p>`)
-    * `inline`: Nimmt nur so viel Platz ein wie nötig, beginnt nicht auf einer neuen Zeile (Standard bei z.B. `<span>`, `<a>`)
-    * `inline-block`: Kombination aus `inline` und `block`, Breite und Höhe können gesetzt werden, Box bleibt aber in der Zeile
-    * `none`: Element wird nicht angezeigt und nimmt keinen Platz ein
-    * `flex`, `grid`: Moderne Layout-Modelle für komplexere Anordnungen, werden später behandelt
-
-
-## 2. Inline, internal, external Styles
-
-### Inline Styles
-
-* Inline Styles werden direkt im HTML-Element mit dem `style`-Attribut definiert.
-* Syntax: `<element style="property: value;">`
-* Beispiel: `<p style="color: red; font-size: 20px;">Dieser Text ist rot und 20px groß.</p>`
-* Merkmale
-    * gilt **nur für dieses eine Element**
-    * überschreibt alle anderen CSS-Regeln (höchste Spezifität)
-    * praktisch für schnelle Tests oder dynamische Stile via JavaScript
-* Nachteile
-    * schwer zu warten, schwer zu überschreiben
-
-### Internal Styles
-
-* Internal Styles werden im `<head>`-Bereich eines HTML-Dokuments innerhalb eines `<style>`-Tags definiert.
-* Syntax:
 ```html
-<style>
-  selector {
-    property: value;
-  }
-</style>
-    ```
-* Beispiel:
-
-<LiveCss initialHtml={`
-<p>Das ist ein Absatz</p>
-`} initialCss={`
-p {
-  color: blue;
-  font-size: 18px;
-}
-`} />
-
-* Merkmale
-    * gilt für das gesamte Dokument
-    * einfacher zu warten als Inline Styles
-    * überschreibt externe Stylesheets, aber nicht Inline Styles
-* Nachteile
-    * nicht wiederverwendbar über mehrere Seiten hinweg
-    * kann das HTML-Dokument unübersichtlich machen
-
-### External Styles
-
-* External Styles werden in separaten `.css`-Dateien definiert und im HTML-Dokument mit einem `<link>`-Tag eingebunden.
-* Syntax:
-```html
-<head>
-    <link rel="stylesheet" href="styles.css">
-</head>
+<link rel="stylesheet" href="styles.css">
 ```
 
-* Beispiel: `styles.css`
+CSS lässt sich auch in einem `<style>`-Element oder direkt am Element per `style`-Attribut schreiben. Für schnelle Experimente ist das praktisch. In echten Projekten verteilt es die Gestaltung aber wieder über das HTML.
+
+:::tip Zum Nachschlagen
+* [MDN: What is CSS?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS)
+* [MDN: Das `<link>`-Element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link)
+:::
+
+## 2. Das Box-Modell
+
+Bevor du Elemente anordnen kannst, musst du wissen, wie der Browser ihre Größe berechnet. Sonst wunderst du dich, warum zwei Boxen mit je `width: 50%` plötzlich nicht mehr nebeneinander passen.
+
+Für den Browser ist **jedes Element ein Rechteck**, egal ob Text, Bild oder Button. Rechtecke lassen sich effizient berechnen und anordnen. Jede dieser Boxen besteht aus vier Schichten, von innen nach außen:
+
+* **Content**: der eigentliche Inhalt, also Text, Bild oder Video
+* **Padding**: Innenabstand zwischen Inhalt und Rahmen, der Hintergrund reicht bis hierhin
+* **Border**: der (optional sichtbare) Rahmen um Content und Padding
+* **Margin**: Außenabstand zu den Nachbarboxen, immer transparent
+
+![Bild, das das Box-Modell anhand des Inspectors der Developer Console im Browser zeigt](/img/3-Sprachen%20und%20Methoden%20des%20Internets/box-modell.png)
+
+Genau diese Darstellung findest du in den Entwicklerwerkzeugen deines Browsers, wenn du ein Element untersuchst. So findest du am schnellsten heraus, woher ein unerwarteter Abstand kommt.
+
+### `box-sizing`: Was meint `width` eigentlich?
+
+Standardmäßig (`box-sizing: content-box`) gilt `width` nur für den Content. Padding und Border kommen **obendrauf**. Eine Box mit `width: 200px`, `padding: 20px` und einem 5px-Rahmen ist dann 250px breit. Mit `box-sizing: border-box` umfasst `width` Content, Padding und Border, und die Box ist genau so breit, wie du es angibst. Weil das viel intuitiver ist, beginnen die meisten Stylesheets mit:
+
 ```css
-p {
-  color: green;
-  font-size: 16px;
+* {
+  box-sizing: border-box;
 }
 ```
 
-* Merkmale
-    * gilt für alle HTML-Dokumente, die das Stylesheet einbinden
-    * am einfachsten zu warten und wiederzuverwenden
-    * hat die niedrigste Spezifität (wird von Inline und Internal Styles überschrieben)
-    * Standardmethode für größere Projekte
-* Nachteile
-    * erfordert zusätzliche HTTP-Anfragen (kann durch Caching gemildert werden)
-    * kann zu Problemen führen, wenn mehrere Stylesheets konkurrieren
-
-## 3. Selektoren, Vererbung, Spezifität
-
-### Selektoren
-
-* Selektoren bestimmen, welche HTML-Elemente von einer CSS-Regel betroffen sind.
-* Es gibt verschiedene Arten von Selektoren
-
-#### Grundlegende Arten von Selektoren
-* Element-Selektoren
-    * Syntax: `p { ... }`
-        * Damit werden alle `<p>`-Elemente auf der Seite angesprochen.
-        * Beispiel: `<p>...</p>`
-    * Wird verwendet, um alle Elemente eines bestimmten Typs zu stylen.
-* Klassen-Selektoren
-    * Syntax: `.classname { ... }`
-        * Damit werden alle Elemente mit der Klasse `classname` angesprochen.
-        * Beispiel: `<div class="classname">...</div>`
-    * Wird verwendet, um mehrere Elemente mit derselben Klasse zu stylen, aber nicht alle Elemente eines Typs und nicht zwingend des gleichen Element-Typs.
-* ID-Selektoren
-    * Syntax: `#idname { ... }`
-        * Damit wird das Element mit der ID `idname` angesprochen.
-        * Beispiel: `<div id="idname">...</div>`
-    * Wird verwendet, um ein einzelnes, eindeutiges Element zu stylen.
-* Attribut-Selektoren:
-    * Syntax: `[attribute="value"] { ... }`
-        * Damit werden alle Elemente mit dem angegebenen Attribut und Wert angesprochen.
-        * Beispiel: `<input type="text">...</input>`
-    * Wird verwendet, um Elemente basierend auf ihren Attributen zu stylen.
-    * Wird seltener verwendet
-* Pseudoklassen:
-    * Syntax: `selector:pseudoclass { ... }`
-        * Damit werden Elemente in einem bestimmten Zustand angesprochen.
-        * Beispiel: `a:hover { ... }` (wenn der Mauszeiger über einem Link ist)
-        * Beispiel: `p:not(:first-of-type) { margin-top: 20px; }` (alle Absätze außer dem ersten kriegen einen Abstand nach oben)
-    * Wird verwendet, um Elemente in bestimmten Zuständen zu stylen.
-* Pseudo-Elemente:
-    * Syntax: `selector::pseudo-element { ... }`
-        * Damit werden bestimmte Teile eines Elements angesprochen.
-        * Beispiel: `p::first-letter { ... }` (erstes Zeichen eines Absatzes)
-        * Beispiel: `p::before { content: "Note: "; }` (fügt vor jedem Absatz "Note: " ein)
-    * Wird verwendet, um spezifische Teile eines Elements zu stylen.
-    * Wird seltener verwendet
-
-#### Kombinierte Selektoren
-
-* Selektoren können kombiniert werden, um spezifischere Zielgruppen zu definieren.
-* Nachfahrenselektor (Leerzeichen)
-    * Syntax: `parent child { ... }`
-        * Beispiel: `div p { ... }` (alle `<p>`-Elemente, die Nachfahren eines `<div>` sind)
-    * Wird verwendet, um Elemente zu stylen, die sich innerhalb eines bestimmten Elternelements befinden.
-    * Achtung: Die Kindelemente müssen nicht direkte Kinder sein, sondern können auch tiefer verschachtelt sein.
-        * Beispiel: `<div><section><p>...</p></section></div>` – der `<p>` wird trotzdem angesprochen.
-    * Kann zu Schwierigkeiten in der Wartbarkeit führen, wenn die Struktur der HTML-Datei sich ändert.
-* Kindselektor (`>`)
-    * Syntax: `parent > child { ... }`
-        * Beispiel: `div > p { ... }` (alle `<p>`-Elemente, die direkte Kinder eines `<div>` sind)
-    * Wird verwendet, um nur direkte Kindelemente zu stylen.
-* Geschwisterselektoren:
-    * Adjacent Sibling Selector (`+`) (direkt folgendes Geschwister Element)
-        * Syntax: `element1 + element2 { ... }`
-            * Beispiel: `h1 + p { ... }` (das erste `<p>`-Element, das direkt auf ein `<h1>` folgt)
-                * Beispiel: `<h1>Title</h1><p>First paragraph</p><p>Second paragraph</p>` – nur der erste `<p>` wird angesprochen.
-            * Beispiel: `p + p { margin-top: 20px; }` (jeder Absatz, der direkt auf einen anderen folgt, kriegt einen Abstand nach oben)
-                * Einfachere Alternative zu `p:not(:first-of-type)`
-        * Wird verwendet, um ein Element zu stylen, das direkt auf ein anderes folgt.
-    * General Sibling Selector (`~`) (irgendein folgendes Geschwister Element)
-        * Syntax: `element1 ~ element2 { ... }`
-            * Beispiel: `h1 ~ p { ... }` (alle `<p>`-Elemente, die auf ein `<h1>` folgen)
-                * Beispiel: `<h1>Title</h1><p>First paragraph</p><div>Some div</div><p>Second paragraph</p>` – beide `<p>` werden angesprochen.
-        * Wird verwendet, um alle Geschwisterelemente zu stylen, die auf ein bestimmtes Element folgen.
-* Mehrfachselektoren (`,`)
-    * Syntax: `selector1, selector2 { ... }`
-        * Beispiel: `h1, h2, h3 { ... }` (alle `<h1>`, `<h2>`, und `<h3>` Elemente)
-    * Wird verwendet, um mehrere verschiedene Elemente mit derselben Regel zu stylen.
-* Mehrere Klassen (`.class1.class2`)
-    * Syntax: `.class1.class2 { ... }`
-        * Beispiel: `.btn.primary { ... }` (Elemente mit beiden Klassen `btn` und `primary`)
-    * Wird verwendet, um Elemente zu stylen, die mehrere Klassen gesetzt haben müssen.
-* Universal-Selektor (`*`)
-    * Syntax: `* { ... }`
-        * Beispiel: `* { margin: 0; padding: 0; box-sizing: border-box; }` (setzt Margin und Padding für alle Elemente auf 0 und ändert das Box-Sizing)
-    * Wird verwendet, um alle Elemente auf der Seite zu stylen.
-    * Kann die Performance beeinträchtigen, wenn es zu oft verwendet wird.
-
-### Vererbung
-
-* Einige CSS-Eigenschaften werden von Elternelementen an Kindelemente vererbt.
-* Daher kommt das "Cascading" in Cascading Style Sheets.
-* Beispiele für vererbbare Eigenschaften: `color`, `font-family`, `font-size`, `line-height`, `text-align`
-* Beispiele für nicht vererbbare Eigenschaften: `margin`, `padding`, `border`, `width`, `height`, `background`
-* Vererbbare Eigenschaften können durch spezifischere Regeln überschrieben werden.
-* Nicht vererbbare Eigenschaften müssen explizit für jedes Element gesetzt werden, wenn sie anders als der Standardwert sein sollen.
-
-#### Beispiel Vererbung
+Vergrößere im Beispiel das `padding`. Die obere Box wächst, die untere bleibt 200px breit, bei ihr wird stattdessen der Inhaltsbereich schmaler.
 
 <LiveCss initialHtml={`
-<section class="parent">
-  <h2>Überschrift im Parent erbt Farbe und Schriftart vom Elternelement</h2>
-  <p>Dieser Absatz erbt <strong>Farbe und Schriftart</strong> vom Eltern-Element.</p>
-  <div class="child">
-    <p>Dieses Kind-Element hat <em>keine geerbten Margins</em> und
-    <span class="override">überschreibt die Schriftfarbe</span>.</p>
-  </div>
-</section>
+<div class="box content-box">content-box</div>
+<div class="box border-box">border-box</div>
 `} initialCss={`
-/* Elternelement */
-.parent {
-  color: darkblue;                /* vererbbar */
-  font-family: Georgia, serif;    /* vererbbar */
-  margin: 40px;                   /* NICHT vererbbar */
-  border: 2px solid darkblue;     /* NICHT vererbbar */
+.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #2563eb;
+  margin: 10px 0;
+  background: #bfdbfe;
 }
 
-/* Absatz innerhalb von .parent erbt color + font-family */
-.parent p {
-  font-size: 1.1rem;
+.content-box {
+  box-sizing: content-box; /* 200 + 2·20 + 2·5 = 250px breit */
 }
 
-/* Kindcontainer: Margins und Border werden NICHT vererbt */
-.child {
-  background: #f0f0f0;
-  padding: 10px;
-  /* demonstriert Vererbung bewusst aus: */
-  color: inherit;      /* explizit erben (normalerweise sowieso der Fall) */
-  margin: inherit;     /* explizit: übernimmt den Wert des Elternteils */
-}
-
-/* Überschreibung */
-.override {
-  color: crimson;    /* überschreibt geerbte Schriftfarbe */
-  font-weight: bold; /* nicht geerbt, explizit gesetzt */
+.border-box {
+  box-sizing: border-box;  /* genau 200px breit */
 }
 `} />
 
-### Spezifität
+Eine Eigenheit solltest du kennen: Treffen die vertikalen Margins zweier untereinanderliegender Blöcke aufeinander, addieren sie sich nicht. Es zählt nur der größere Wert (**Margin-Collapsing**).
 
-* Grundidee:
-    * Wenn mehrere sich gegenseitig widersprechende CSS-Regeln auf dasselbe Element wirken, muss der Browser entscheiden, welche Regel angewendet wird.
-    * Dazu verwendet er das Konzept der Spezifität.
-    * Spezifität = "Gewicht" eines Selektors
-    * Je spezifischer eine Regel ist, desto höher ist ihre Priorität.
-    * Bei gleicher Spezifität gewinnt die zuletzt definierte Regel (letzte im CSS, Quellreihenfolge).
-    * Spezifität wird durch ein Punktesystem gemessen:
+### Der normale Fluss: Ausgangspunkt für jedes Layout
 
-#### Spezifitätswerte (Zählschema)
+Ohne weiteres CSS ordnet der Browser die Boxen im **normalen Fluss** an:
+
+* **Block-Elemente** (`<p>`, `<div>`, `<h1>`, `<section>`): beginnen in einer neuen Zeile, nehmen die volle verfügbare Breite ein und stapeln sich untereinander
+* **Inline-Elemente** (`<a>`, `<span>`, `<strong>`): fließen wie Wörter im Text mit und sind nur so breit wie ihr Inhalt
+
+Mit der Eigenschaft `display` kannst du dieses Verhalten ändern und mit `display: flex` oder `display: grid` ein ganz anderes Layoutmodell einschalten (→ Abschnitt 5).
+
+:::tip Zum Nachschlagen
+* [MDN: Introduction to the CSS box model](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model/Introduction)
+* [MDN: `box-sizing`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing)
+* [MDN: Margin collapsing](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model/Margin_collapsing)
+* [MDN: Flow layout (normaler Fluss)](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Flow_layout)
+* [MDN: `display` mit allen Werten](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display)
+:::
+
+## 3. Welche Regel gewinnt? Selektoren, Vererbung, Spezifität und Kaskade
+
+In echten Projekten wirken oft mehrere Regeln auf dasselbe Element: die Standardstile des Browsers, dein eigenes Stylesheet, vielleicht noch eine eingebundene Bibliothek. Wer nicht versteht, nach welchem Prinzip der Browser entscheidet, rätselt schnell, warum ein Text plötzlich rot ist. Und greift dann zu immer spezifischeren Selektoren oder zu `!important`, was das Problem nur verschiebt.
+
+### Selektoren: Welche Elemente meine ich?
+
+Für den Anfang reichen wenige Arten von Selektoren:
+
+* **Element-Selektor** `p`: alle `<p>`-Elemente
+* **Klassen-Selektor** `.hinweis`: alle Elemente mit `class="hinweis"`, unabhängig vom Tag
+* **ID-Selektor** `#kopf`: genau das eine Element mit `id="kopf"`
+* **Nachfahren-Selektor** `article p`: alle `<p>`, die irgendwo innerhalb eines `<article>` liegen. Selektoren lassen sich so kombinieren, um den Kontext einzuschränken.
+
+Darüber hinaus gibt es Attribut-Selektoren, Pseudoklassen wie `:hover` für Zustände, Pseudo-Elemente wie `::before` und weitere Kombinatoren. Die schlägst du nach, wenn du sie brauchst.
+
+Dieselben Selektoren verwendet übrigens auch JavaScript, um Elemente zu finden, etwa mit `document.querySelector("article p")` (→ Kapitel 5.3).
+
+### Vererbung: Werte, die nach unten weitergereicht werden
+
+Manche Eigenschaften gibt ein Element an seine Nachfahren weiter. Das sind vor allem Text-Eigenschaften wie `color`, `font-family`, `font-size` und `line-height`. Setzt du die Schrift am `<body>`, gilt sie auf der ganzen Seite. Eigenschaften der Box selbst wie `margin`, `padding`, `border`, `width` oder `background` werden **nicht** vererbt. Sonst hätte in einem umrandeten Kasten jeder Absatz wieder seinen eigenen Rahmen.
+
+Ein geerbter Wert füllt nur eine **Lücke**. Er greift erst, wenn keine Regel die Eigenschaft für das Element selbst setzt. Jede Regel, die das Element direkt trifft, schlägt den geerbten Wert, auch ein schlichter Element-Selektor.
+
+### Spezifität: das Gewicht eines Selektors
+
+Treffen zwei Regeln dasselbe Element und widersprechen sich, gewinnt die **spezifischere**. Je genauer ein Selektor ein Element beschreibt, desto mehr Gewicht hat er. Der Browser berechnet dafür einen **Spezifitätswert**. Als Merkhilfe wird er oft als Punktzahl geschrieben:
 
 | Selektor-Typ | Punkte | Beispiel |
 |--------------|--------|----------|
 | Inline Style | 1000 | `style="color: red"` |
 | ID | 100 | `#header` |
-| Klasse/Pseudo/Attribut | 10 | `.nav`, `:hover`, `[type="text"]` |
-| Element/Pseudo-Element | 1 | `div`, `::before` |
-| Universal/Kombinator | 0 | `*`, `>`, `+` |
+| Klasse, Pseudoklasse, Attribut | 10 | `.nav`, `:hover`, `[type="text"]` |
+| Element, Pseudo-Element | 1 | `div`, `::before` |
+| Universal-Selektor, Kombinator | 0 | `*`, `>`, `+` |
 
-* Die einzelnen Werte werden addiert, um die Gesamtspezifität zu berechnen
-
-#### Beispiele:
+Die Werte der einzelnen Bestandteile werden addiert:
 
 * `#header` → 100 Punkte (1 ID)
 * `.nav` → 10 Punkte (1 Klasse)
-* `div` → 1 Punkt (1 Element)
-* `#header .nav div` → 111 Punkte (100 für ID + 10 für Klasse + 1 für Element)
-* `div.nav` → 11 Punkte (10 für Klasse + 1 für Element)
-* `div#header` → 101 Punkte (100 für ID + 1 für Element)
+* `div.nav` → 11 Punkte (1 Klasse + 1 Element)
+* `#header .nav div` → 111 Punkte (1 ID + 1 Klasse + 1 Element)
 
-### Die Kaskade: Woher kommt "Cascading"?
+:::info Die Punkte sind eine Vereinfachung
+Genau genommen vergleicht der Browser die Stellen getrennt, von links nach rechts: erst die Anzahl der IDs, dann die der Klassen, dann die der Elemente. Eine einzige ID schlägt deshalb auch einen Selektor mit elf Klassen, obwohl 11 × 10 mehr als 100 ergäbe. Für die Praxis reicht die Punktzahl als Vorstellung trotzdem aus.
+:::
 
-Jetzt können wir endlich vollständig erklären, woher das "Cascading" in Cascading Style Sheets kommt!
+### Die Kaskade: Woher kommt „Cascading“?
 
-* **Cascading** bedeutet, dass CSS-Regeln wie ein Wasserfall aufeinander "herabfallen"
-* Wenn mehrere Regeln auf dasselbe Element angewendet werden, entscheidet der Browser anhand von drei Faktoren in dieser Reihenfolge:
+Setzen mehrere Regeln dieselbe Eigenschaft für dasselbe Element, entscheidet die **Kaskade**. Sie arbeitet stufenweise wie ein Wasserfall. Erst wenn eine Stufe keinen eindeutigen Sieger liefert, zählt die nächste.
 
-#### 1. Herkunft & Wichtigkeit
-* **Inline Styles** > **Internal Styles** > **External Styles**
-* `!important` überschreibt normale Regeln (sollte aber sparsam verwendet werden)
-* Beispiel: Inline Style überschreibt alle anderen, auch wenn sie spezifischer sind
+1. **Herkunft und Wichtigkeit**: Die Stylesheets der Seite schlagen die Standardstile des Browsers. Deklarationen mit `!important` stehen über allen normalen Deklarationen.
+2. **Spezifität**: Die Regel mit dem höheren Spezifitätswert gewinnt. Ein Inline-Style im `style`-Attribut ist dabei stärker als jeder Selektor aus einem Stylesheet (sofern dieser nicht `!important` ist).
+3. **Quellreihenfolge**: Ist bis hierhin alles gleich, gewinnt die Deklaration, die **zuletzt** kommt.
 
-#### 2. Spezifität
-* Wenn mehrere Regeln die gleiche Herkunft haben, gewinnt die spezifischere
-* Siehe Spezifitäts-Tabelle oben für Details
+:::warning Zwei verbreitete Missverständnisse
+* **„Inline > Internal > External“ stimmt so nicht.** Ein `<style>`-Block und eine per `<link>` eingebundene Datei haben dieselbe Herkunft und dasselbe Gewicht. Zwischen ihnen entscheiden Spezifität und danach die Reihenfolge im Dokument. Steht das `<link>` hinter dem `<style>`, gewinnt bei gleicher Spezifität die externe Datei. Nur das `style`-Attribut am Element ist tatsächlich stärker als Selektoren.
+* **Kaskade ist nicht Vererbung.** Die Kaskade wählt unter konkurrierenden Regeln für ein Element einen Sieger. Vererbung füllt nur Lücken, für die es gar keine Regel gibt. Das „Cascading“ im Namen meint die Kaskade.
+:::
 
-#### 3. Quellreihenfolge
-* Bei gleicher Herkunft und Spezifität gewinnt die **zuletzt definierte** Regel
-* "Letzter gewinnt" - die Regel, die weiter unten im CSS steht, überschreibt frühere
+Im Beispiel siehst du alle Mechanismen zusammen. Überschrift und erster Absatz haben keine eigene Farbregel und erben deshalb vom `<article>`. Der Rahmen wird nicht vererbt. Der zweite Absatz wird von einer eigenen Regel getroffen.
+
+<LiveCss initialHtml={`
+<article>
+  <h2>Überschrift</h2>
+  <p>Dieser Absatz erbt Farbe und Schrift vom article.</p>
+  <p class="hinweis">Dieser Absatz hat eine eigene Regel.</p>
+</article>
+`} initialCss={`
+/* Vererbung: color und font-family gehen an die Kinder,
+   border bleibt beim Element selbst */
+article {
+  color: darkblue;
+  font-family: Georgia, serif;
+  border: 2px solid darkblue;
+  padding: 1rem;
+}
+
+/* Spezifität 10: Klasse */
+.hinweis {
+  color: crimson;
+}
+`} />
+
+**Zum Experimentieren:**
+
+* **Direkte Regel schlägt Vererbung**: Füge ganz unten `p { color: darkgreen; }` hinzu. Der erste Absatz wird grün, obwohl das `<article>` Dunkelblau vererbt.
+* **Spezifität vor Reihenfolge**: Der zweite Absatz bleibt rot, obwohl die `p`-Regel (Spezifität 1) später steht. Die Klasse hat Spezifität 10.
+* **Reihenfolge bei Gleichstand**: Ergänze darunter `.hinweis { color: orange; }`. Gleiche Spezifität, also gewinnt die spätere Regel.
+
+### Wartbar bleiben: Spezifität niedrig halten
+
+Spezifität ist ein Wettrüsten. Wer eine sehr spezifische Regel überschreiben will, braucht eine noch spezifischere oder `!important`, das sich dann wieder nur mit `!important` übertrumpfen lässt. Lange Selektorketten koppeln das CSS außerdem eng an die HTML-Struktur:
 
 ```css
-/* Beide haben die gleiche Spezifität (10 Punkte) */
-.button { color: blue; }   /* Wird überschrieben */
-.button { color: red; }    /* Gewinnt, da später definiert */
-```
-
-Diese drei Prinzipien zusammen bilden die **Kaskade** – daher der Name **Cascading** Style Sheets!
-
-### Best Practices: Gute und schlechte Selektoren
-
-#### ❌ Schlecht: Zu spezifisch und schwer wartbar
-
-```css
-/* Spezifität: 122 - viel zu hoch! */
+/* Spezifität 122: schwer zu überschreiben, bricht bei jeder Änderung der Verschachtelung */
 div#header .navigation ul li a.active {
   color: red;
 }
-
-/* Spezifität: 111 - immer noch zu komplex */
-#main .content .article p {
-  font-size: 16px;
-}
 ```
 
-**Probleme:**
-* Sehr schwer zu überschreiben (nur mit noch höherer Spezifität oder `!important`)
-* Eng an HTML-Struktur gekoppelt → bricht bei Struktur-Änderungen
-* Unflexibel und schwer wartbar
+Wie man das vermeidet, dafür gibt es in der Praxis unterschiedliche Ansätze:
 
-#### ✅ Gut: Angemessene Spezifität, wiederverwendbar
+* **Semantisches bzw. klassenloses Styling**: Du gestaltest vor allem über die HTML-Elemente selbst (`nav a`, `article h2`, `button`) und brauchst kaum Klassen. Voraussetzung ist sauberes, semantisches HTML (→ Kapitel 5.1). Für Dokumentationen, Blogs und kleinere Seiten passt das sehr gut.
+* **Klassenbasierte Konventionen** wie BEM (`block__element--modifier`): Jedes gestaltete Element bekommt eine eigene, flache Klasse. Das skaliert gut in großen Projekten und Teams.
+* **Utility-First** (z. B. Tailwind CSS): viele kleine Klassen mit genau einer Wirkung, die direkt im HTML kombiniert werden.
+
+Allen Ansätzen gemeinsam ist das Ziel: kurze Selektoren mit niedriger Spezifität, die leicht zu überschreiben sind.
+
+:::tip Zum Nachschlagen
+* [MDN: CSS selectors (alle Selektoren, Pseudoklassen, Kombinatoren)](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Selectors)
+* [MDN: Inheritance](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Inheritance)
+* [MDN: Specificity (inkl. genauer Berechnung)](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity)
+* [MDN: Introduction to the CSS cascade](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction)
+* [MDN: `!important`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/important)
+* [MDN: Handling conflicts](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts)
+:::
+
+## 4. Größen, Einheiten und Schrift
+
+Deine Seite wird auf kleinen Smartphones und großen Monitoren angezeigt, manche Menschen stellen im Browser eine größere Standardschrift ein oder zoomen. Eine feste Größe passt nur für einen dieser Fälle.
+
+Eine Einheit drückt aus, **worauf sich eine Größe bezieht**:
+
+* **`px`**: ein fester Wert, unabhängig von der Umgebung, gut für Details wie Rahmenstärken
+* **`rem` und `em`**: relativ zur Schriftgröße. `rem` bezieht sich auf die Schriftgröße des Wurzelelements `<html>`, `em` auf die Schriftgröße im aktuellen Element bzw. seinem Elternelement.
+* **`%`, `vw` und `vh`**: relativ zum verfügbaren Raum. `%` bezieht sich meist auf das Elternelement, `vw` und `vh` auf Breite und Höhe des Browserfensters (Viewport).
+
+Flexible Größen helfen den Nutzenden direkt. Wer eine größere Schrift einstellt, bekommt mit `rem` auch passend größere Abstände. Breiten in `%` mit einer Obergrenze per `max-width` passen sich schmalen Bildschirmen an, statt einen horizontalen Scrollbalken zu erzwingen:
 
 ```css
-/* Spezifität: 10 - genau richtig */
-.nav-link--active {
-  color: red;
-}
-
-/* Spezifität: 10 - einfach und klar */
-.article-text {
-  font-size: 16px;
+article {
+  width: 90%;         /* nie breiter als der verfügbare Platz */
+  max-width: 40rem;   /* angenehme Zeilenlänge, wächst mit der Schrift */
+  padding: 1.5rem;
+  line-height: 1.5;
 }
 ```
 
-**Vorteile:**
-* Leicht zu überschreiben, wenn nötig
-* Unabhängig von HTML-Struktur
-* Wiederverwendbar an verschiedenen Stellen
-* Folgt BEM-Konvention (Block Element Modifier)
+Damit ist auch das Wichtigste zur **Typografie** gesagt. Lesbar wird Text durch eine ausreichende Schriftgröße (Ausgangspunkt `1rem`, also die Einstellung der Nutzenden), einen Zeilenabstand um das 1,5-Fache und eine begrenzte Zeilenlänge von etwa 60 bis 75 Zeichen. Bei `font-family` gibst du immer eine generische Familie als Fallback an (`font-family: Georgia, serif;`), weil nicht jede Schrift auf jedem Gerät vorhanden ist. Webfonts von fremden Servern kosten Ladezeit und übertragen die IP-Adresse an Dritte. Sie selbst zu hosten ist meist die bessere Wahl.
 
-## 4. Größen und Einheiten
+:::tip Zum Nachschlagen
+* [MDN: Values and units (Überblick über alle Einheiten)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Values_and_units)
+* [MDN: CSS values and units (Referenz)](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Values_and_units)
+* [MDN: Fundamental text and font styling](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Text_styling/Fundamentals)
+* [MDN: `font-family`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-family)
+* [MDN: Web fonts](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Text_styling/Web_fonts)
+:::
 
-* Absolute Einheiten
-    * `px` (Pixel): Feste Größe, gut für präzise Layouts, aber nicht skalierbar
-    * `cm`, `mm`, `in` (Zentimeter, Millimeter, Zoll): Eher selten verwendet, da Bildschirmgrößen variieren
-    * `pt`, `pc` (Punkte, Picas): Traditionell im Druckwesen verwendet, selten im Web
-* Relative Einheiten
-    * `em`: Relativ zur Schriftgröße des Elternelements (1em = Schriftgröße des Elternelements)
-    * `rem`: Relativ zur Schriftgröße des Root-Elements (`<html>`) (1rem = Schriftgröße des Root-Elements)
-    * `%`: Relativ zur Größe des Elternelements (z.B. Breite, Höhe)
-    * `vw`, `vh`: Relativ zur Viewport-Breite bzw. -Höhe (1vw = 1% der Viewport-Breite, 1vh = 1% der Viewport-Höhe)
-    * `vmin`, `vmax`: Relativ zur kleineren bzw. größeren Dimension des Viewports
-* Flexible Einheiten
-    * `fr`: Bruchteil einer verfügbaren Fläche im Grid-Layout (z.B. `1fr`, `2fr`)
-* `auto`: Automatische Größe basierend auf Inhalt und Kontext
-* Empfehlung: Für Layouts und Abstände eher relative Einheiten (`em`, `rem`, `%`, `vw`, `vh`) verwenden, um bessere Skalierbarkeit und Anpassungsfähigkeit zu gewährleisten.
-* Vermeide zu viele absolute Einheiten, um Probleme bei unterschiedlichen Bildschirmgrößen und Auflösungen zu minimieren.
-* Teste dein Design auf verschiedenen Geräten und Bildschirmgrößen, um sicherzustellen, dass es gut aussieht und funktioniert.
-* Nutze Medienabfragen (Media Queries), um das Layout für verschiedene Bildschirmgrößen anzupassen.
+## 5. Layout mit Flexbox und Grid
 
-### Best Practices: Gute und schlechte Einheiten
+Der normale Fluss stapelt Blöcke untereinander. Für eine Navigationsleiste, ein Kartenraster oder eine Seite mit Seitenleiste brauchst du aber Elemente **nebeneinander**, gleichmäßig verteilt und mit sauberen Abständen. Früher wurde das mit Floats und Positionierung mühsam zusammengebastelt. Heute gibt es dafür zwei eigene Layoutmodelle.
 
-#### ❌ Schlecht: Fixe Pixel überall
+Beide funktionieren nach demselben Prinzip: Du schaltest am **Elternelement** ein Layoutmodell ein (`display: flex` oder `display: grid`), und dessen **direkte Kinder** werden nach diesen Regeln angeordnet. Beide verteilen den verfügbaren Raum auf die Kinder, und bei beiden setzt `gap` die Abstände zwischen den Kindern, ganz ohne Margin-Tricks.
 
-```css
-.container {
-  width: 1200px;          /* Bricht auf Smartphones komplett */
-  padding: 20px;
-  font-size: 16px;
-  margin-top: 50px;
-}
+### Flexbox: eine Achse
 
-.sidebar {
-  width: 300px;           /* Nicht flexibel */
-  height: 600px;          /* Fixe Höhe = Overflow-Probleme */
-}
-```
+Flexbox ordnet Elemente entlang **einer Achse** an, als Zeile oder als Spalte (`flex-direction`). Entlang dieser Hauptachse verteilt `justify-content` den freien Platz, quer dazu richtet `align-items` die Elemente aus. Die Größe der Elemente ergibt sich dabei aus ihrem Inhalt, Flexbox kümmert sich um den Rest.
 
-**Probleme:**
-* Container ist auf kleinen Screens viel zu breit
-* Schriftgröße skaliert nicht mit User-Präferenzen
-* Layout bricht auf unterschiedlichen Bildschirmgrößen
-* Nicht barrierefrei (ignoriert Browser-Schrifteinstellungen)
-
-#### ✅ Gut: Relative und flexible Einheiten
-
-```css
-.container {
-  max-width: 1200px;      /* Maximum, aber flexibel */
-  width: 90%;             /* Passt sich dem Viewport an */
-  padding: clamp(1rem, 3vw, 2rem);  /* Skaliert flüssig */
-  font-size: 1rem;        /* Respektiert Browser-Einstellungen */
-  margin-top: 3rem;       /* Skaliert mit Root-Schriftgröße */
-}
-
-.sidebar {
-  width: clamp(250px, 25%, 350px);  /* Flexibel mit Grenzen */
-  height: auto;           /* Passt sich Inhalt an */
-}
-```
-
-**Vorteile:**
-* Responsive auf allen Bildschirmgrößen
-* Barrierefrei (respektiert User-Einstellungen)
-* Weniger Media Queries nötig
-* Flüssige Übergänge zwischen Breakpoints
-
-## 5. Typografie
-
-* Grundlagen der Typografie
-    * Typografie beschreibt die Gestaltung und Anordnung von Text
-    * Die Wahl der Schriftart und deren Eigenschaften beeinflussen die Lesbarkeit und Ästhetik einer Webseite
-    * Wichtige Eigenschaften: Lesbarkeit, Stil, Stimmung
-    * Schriftarten (Fonts)
-        * Schriftart bestimmt das Aussehen des Textes
-    * Schriftfamilien
-        * Schriftarten gehören zu Schriftfamilien (z.B. Serif, Sans-Serif, Monospace)
-        * Beispiele:
-            * Serif: Times New Roman, Georgia
-            * Sans-Serif: Arial, Helvetica, Verdana
-            * Monospace: Courier New, Consolas
-        * Serif-Schriftarten
-            * Serif-Schriften haben kleine "Füßchen" an den Enden der Buchstaben, Sans-Serif-Schriften nicht
-            * Serif-Schriften werden oft für Fließtext in Printmedien verwendet, da sie die Lesbarkeit verbessern können
-            * Serif-Schriften können auf Bildschirmen schwerer lesbar sein, besonders bei kleinen Schriftgrößen
-        * Sans-Serif-Schriftarten
-            * Sans-Serif-Schriften sind oft moderner und werden häufig für Überschriften und digitale Medien verwendet
-            * Sans-Serif-Schriften sind auf Bildschirmen in der Regel besser lesbar, besonders bei kleinen Schriftgrößen
-            * Sans-Serif-Schriften werden oft für Webinhalte verwendet
-        * Monospace-Schriftarten
-            * Monospace-Schriften haben für jeden Buchstaben die gleiche Breite
-            * Monospace-Schriften werden hauptsächlich für Code und technische Dokumente verwendet, da sie die Ausrichtung von Text erleichtern
-
-* Nutzung von Schriftarten per CSS
-    * `font-family`: Definiert die Schriftart oder Schriftfamilie
-    * Fallback-Schriftarten angeben, falls die bevorzugte Schriftart nicht verfügbar ist
-    * Beispiel: `font-family: 'Arial', sans-serif;`
-        * Versucht zuerst Arial (Sans-Serif)
-        * wenn nicht verfügbar, wird eine generische Sans-Serif-Schriftart verwendet
-    * `font-style`: Definiert den Stil der Schrift (normal, italic, oblique)
-        * `italic`: Kursivschrift
-        * `oblique`: Schräge Schrift (leicht geneigt, aber nicht so stark wie italic)
-        * Beispiel: `font-style: italic;`
-    * Webfonts: Schriftarten, die über das Internet geladen werden (z.B. Google Fonts)
-        * Einbindung über `<link>` im `<head>` oder `@import` in CSS
-        * Beispiel Google Fonts:
-            * Im `<head>`:
-            ```html
-            <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-            ```
-            * In CSS:
-            ```css
-            @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
-            body {
-                font-family: 'Roboto', sans-serif;
-            }
-            ```
-       * Vorteile von Webfonts:
-            * Große Auswahl an Schriftarten
-            * Konsistentes Erscheinungsbild auf verschiedenen Geräten
-            * Einfach zu implementieren
-        * Nachteile von Webfonts:
-            * Zusätzliche Ladezeit (abhängig von der Schriftart und der Internetverbindung)
-                * Font muss aus dem Internet bei Seitenaufruf geladen werden
-                * Kann die Performance der Webseite beeinträchtigen
-            * Abhängigkeit von Drittanbietern (z.B. Google Fonts)
-                * Wenn der Dienst ausfällt, sind die Schriftarten nicht verfügbar
-            * Datenschutzbedenken (abhängig vom Anbieter)
-                * Einige Anbieter könnten Nutzerdaten sammeln
-                * In der EU sind solche Dienste datenschutzrechtlich problematisch, da sie personenbezogene Daten (IP-Adressen) an Drittanbieter senden, ohne dass der Nutzer dem zugestimmt hat
-
-* Wichtige CSS-Eigenschaften für Typografie
-    * `font-family`: Bestimmt die Schriftart oder Schriftfamilie
-        * Beispiel: `font-family: 'Arial', sans-serif;`
-    * `font-size`: Bestimmt die Schriftgröße
-        * Beispiel: `font-size: 16px;` oder `font-size: 1rem;`
-    * `font-weight`: Bestimmt die Schriftstärke (z.B. normal, bold, 100-900)
-        * Beispiel: `font-weight: bold;` oder `font-weight: 700;`
-    * `line-height`: Bestimmt den Zeilenabstand
-        * Beispiel: `line-height: 1.5;` (1.5-facher Zeilenabstand)
-    * `letter-spacing`: Bestimmt den Abstand zwischen Buchstaben
-        * Beispiel: `letter-spacing: 0.05em;`
-    * `text-align`: Bestimmt die Textausrichtung (z.B. left, right, center, justify)
-        * Beispiel: `text-align: center;`
-    * `text-decoration`: Bestimmt Textdekorationen (z.B. underline, line-through)
-        * Beispiel: `text-decoration: underline;`
-        * Problem: Wenn Text über CSS unterstrichen wird, hat man dem Text damit keine semantische Bedeutung gegeben.
-        * Besser:
-            * `<a>`-Elemente für Links verwenden, da diese standardmäßig unterstrichen sind.
-            * `<u>`-Elemente für unterstrichenen Text verwenden, wenn es semantisch passt.
-    * `color`: Bestimmt die Textfarbe
-        * Beispiel: `color: #333;`
-    * `text-transform`: Bestimmt die Groß-/Kleinschreibung (z.B. uppercase, lowercase, capitalize)
-        * Beispiel: `text-transform: uppercase;`
-    * `font-style`: Bestimmt den Schriftstil (z.B. normal, italic, oblique)
-        * Beispiel: `font-style: italic;`
-
-## 6. Layout-Techniken
-
-### Historische Grundlagen
-#### Floats (`float`)
-* Ursprünglich für das Umfließen von Text um Bilder gedacht
-* Lange als Layout-Trick missbraucht
-* Elemente werden aus dem normalen Dokumentenfluss genommen und links oder rechts positioniert
-* Nachteile:
-    * Kann zu unerwartetem Verhalten führen
-    * Nicht ideal für komplexe Layouts
-* Beispiel:
-
-<LiveCss initialHtml={`
-<div class="sidebar">
-  <p>Sidebar-Inhalt</p>
-</div>
-<div class="content">
-  <h2>Hauptinhalt</h2>
-  <p>Dies ist der Content-Bereich neben der Sidebar.</p>
-</div>
-`} initialCss={`
-.sidebar {
-  float: left;
-  width: 25%;
-}
-.content {
-  margin-left: 25%;
-}
-`} />
-
-### Positionierung (`position`)
-* `static`: Standardwert, normales Dokumentenfluss
-* `relative`: Position relativ zur normalen Position
-    * Element bleibt im Dokumentenfluss
-    * Kann mit `top`, `right`, `bottom`, `left` verschoben werden
-    * Beispiel:
-
-<LiveCss initialHtml={`
-<div class="relative-box">
-  <p>Ich bin eine relative Box</p>
-</div>
-`} initialCss={`
-.relative-box {
-  position: relative;
-  top: 10px;   /* Verschiebt das Element 10px nach unten */
-  left: 20px;  /* Verschiebt das Element 20px nach rechts */
-  border: 2px dashed #2563eb;
-  padding: 8px;
-}
-`} />
-
-    * Nützlich für kleine Anpassungen oder als Bezugspunkt für absolut positionierte Kindelemente
-    * Beispiel für Bezugspunkt:
-
-<LiveCss initialHtml={`
-<div class="relative-box">
-  <div class="absolute-box">Absolut positioniertes Element</div>
-</div>
-`} initialCss={`
-.relative-box {
-  position: relative;
-  width: 200px;
-  height: 120px;
-  border: 2px dashed gray;
-}
-
-.absolute-box {
-  position: absolute;
-  top: 30px;
-  left: 0;
-  background: rgba(37, 99, 235, 0.1);
-  border: 1px solid #2563eb;
-  padding: 4px;
-}
-`} />
-
-    * Die `.absolute-box` wird relativ zur `.relative-box` positioniert.
-* `absolute`: Position relativ zum nächsten positionierten Vorfahren (nicht `static`)
-* `fixed`: Position relativ zum Viewport, bleibt beim Scrollen an der gleichen Stelle
-* `sticky`: Wechselt zwischen `relative` und `fixed` basierend auf der Scroll-Position
-* nützlich für gezielte Platzierung von Elementen, aber kein echtes Layout-System
-
-
-### Flexbox (`display: flex`)
-
-* Grundidee: Eindimensionales Layout (entweder in einer Zeile oder Spalte)
-* Elternelement wird zum Flex-Container
-    * Syntax: `display: flex;` oder `display: inline-flex;`
-        * `flex`: Block-Level Flex-Container
-        * `inline-flex`: Inline-Level Flex-Container
-        * Unterschied: `flex` nimmt die volle Breite ein, `inline-flex` nur so viel wie nötig
-    * Standardmäßig in einer Zeile (Hauptachse: horizontal)
-* Kindelemente werden zu Flex-Items
-    * Kindelemente werden (standardmäßig) automatisch nebeneinander angeordnet
-    * Flex-Items können mit `flex` flexibel in der Größe angepasst werden
-    * Beispiel:
-
-<LiveCss initialHtml={`
-<div class="container">
-  <div class="item" style="background:#bfdbfe; padding:8px;">Item 1</div>
-  <div class="item" style="background:#93c5fd; padding:8px;">Item 2</div>
-  <div class="item" style="background:#60a5fa; padding:8px;">Item 3</div>
-</div>
-`} initialCss={`
-.container {
-  display: flex;
-}
-
-.item {
-  flex: 1; /* Alle Items teilen sich den verfügbaren Platz gleichmäßig */
-}
-`} />
-
-    * Wichtige Container Eigenschaften:
-        * `display`: Definiert den Flex-Container (`flex` oder `inline-flex`)
-        * `flex-direction`: Bestimmt die Richtung der Hauptachse (`row`, `row-reverse`, `column`, `column-reverse`)
-        * `justify-content`: Bestimmt die Verteilung der Flex-Items entlang der Hauptachse (`flex-start`, `flex-end`, `center`, `space-between`, `space-around`, `space-evenly`)
-        * `align-items`: Bestimmt die Ausrichtung der Flex-Items entlang der Querachse (`flex-start`, `flex-end`, `center`, `stretch`, `baseline`)
-        * `flex-wrap`: Bestimmt, ob Flex-Items in die nächste Zeile umbrechen (`nowrap`, `wrap`, `wrap-reverse`)
-        * `gap`: Bestimmt den Abstand zwischen Flex-Items
-    * Wichtige Item Eigenschaften:
-        * `flex-grow`: Bestimmt, wie viel ein Flex-Item wachsen kann
-            * Beispiel: `flex-grow: 1;` (Item wächst, um verfügbaren Platz zu füllen)
-            * Beispiel: `flex-grow: 2;` (Item wächst doppelt so stark wie ein Item mit `flex-grow: 1`)
-            * Beispiel: `flex-grow: 0;` (Item wächst nicht)
-        * `flex-shrink`: Bestimmt, wie viel ein Flex-Item schrumpfen kann
-            * Beispiel: `flex-shrink: 1;` (Item kann schrumpfen, wenn nicht genug Platz ist)
-            * Beispiel: `flex-shrink: 2;` (Item schrumpft doppelt so stark wie ein Item mit `flex-shrink: 1`)
-            * Beispiel: `flex-shrink: 0;` (Item schrumpft nicht)
-        * `flex-basis`: Bestimmt die Anfangsgröße eines Flex-Items
-            * Beispiel: `flex-basis: 100px;` (Item startet mit einer Breite von 100px)
-            * Beispiel: `flex-basis: auto;` (Item startet mit seiner natürlichen Größe)
-        * `align-self`: Überschreibt die `align-items` Eigenschaft für ein einzelnes Flex-Item
-            * Beispiel: `align-self: center;` (Item wird in der Mitte der Querachse ausgerichtet)
-
-#### Häufige Flexbox-Layouts
-
-##### Navigationslayout (Horizontal)
-
-* **Horizontale Navigation** mit gleichmäßig verteilten Elementen
-* Verwendet `justify-content: space-between` für Verteilung am Anfang und Ende
-* Alternativ: `space-around` oder `space-evenly` für gleichmäßige Abstände
-* Gut für Header-Navigationen, wo Logo links und Menü rechts platziert werden soll
+Eine typische Anwendung ist die Navigation: Logo links, Links rechts, alles vertikal mittig.
 
 <LiveCss initialHtml={`
 <nav class="navbar">
@@ -835,7 +280,7 @@ div#header .navigation ul li a.active {
 .navbar {
   display: flex;
   justify-content: space-between; /* Logo links, Links rechts */
-  align-items: center;             /* Vertikale Zentrierung */
+  align-items: center;             /* vertikal zentriert */
   background: #2563eb;
   padding: 15px 20px;
   color: white;
@@ -847,8 +292,8 @@ div#header .navigation ul li a.active {
 }
 
 .nav-links {
-  display: flex;
-  gap: 20px;                       /* Abstand zwischen Links */
+  display: flex;                   /* Flexbox lässt sich verschachteln */
+  gap: 20px;                       /* Abstand zwischen den Links */
 }
 
 .nav-links a {
@@ -858,357 +303,20 @@ div#header .navigation ul li a.active {
 `} />
 
 **Zum Experimentieren:**
-* Ändere `justify-content: space-between` auf `space-around` oder `space-evenly` → beobachte die Verteilung
-* Ändere `flex-direction` auf `column` im `.navbar` → beobachte vertikale Anordnung
-* Füge `flex-wrap: wrap;` im `.navbar` hinzu und verkleinere das Browserfenster → beobachte den Umbruch
 
-##### Zentriertes Layout (Vertikal & Horizontal)
+* Ändere `justify-content` auf `center` oder `space-evenly` und beobachte, wie sich der freie Platz verteilt.
+* Setze in `.navbar` `flex-direction: column`. Die Hauptachse dreht sich, und `align-items` wirkt jetzt horizontal.
 
-* **Perfekte Zentrierung** in beide Richtungen
-* Verwendet `justify-content: center` (horizontal) und `align-items: center` (vertikal)
-* Sehr häufig für Login-Boxen, Modals oder Landing-Pages verwendet
-* Der Container muss eine Höhe haben, damit die vertikale Zentrierung funktioniert
+### Grid: zwei Achsen
 
-<LiveCss initialHtml={`
-<div class="center-container">
-  <div class="center-box">
-    <h3>Willkommen!</h3>
-    <p>Dieser Inhalt ist perfekt zentriert.</p>
-    <button>Jetzt starten</button>
-  </div>
-</div>
-`} initialCss={`
-.center-container {
-  display: flex;
-  justify-content: center;  /* Horizontal zentrieren */
-  align-items: center;      /* Vertikal zentrieren */
-  height: 300px;            /* Höhe nötig für vertikale Zentrierung */
-  background: #f3f4f6;
-}
+Grid legt ein **Raster aus Zeilen und Spalten** fest, in das die Kinder einsortiert werden. Anders als bei Flexbox geht das Layout hier vom Raster aus: Der Container gibt die Spalten vor, und die Elemente fügen sich ein. Die Einheit `fr` (fraction) verteilt den übrigen Platz. `grid-template-columns: 1fr 2fr` heißt: zwei Spalten, die sich den Platz im Verhältnis 1 : 2 teilen.
 
-.center-box {
-  background: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  text-align: center;
-}
+#### Holy Grail Layout: das Gerüst einer Seite
 
-.center-box h3 {
-  margin-top: 0;
-  color: #1f2937;
-}
+Das klassische Seitenlayout mit Kopfzeile, Seitenleiste, Inhalt und Fußzeile lässt sich mit `grid-template-areas` beschreiben. Die Bereiche bekommen Namen, und das CSS bildet das Layout fast wie eine Zeichnung ab.
 
-.center-box button {
-  background: #2563eb;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-`} />
-
-**Zum Experimentieren:**
-* Ändere `align-items: center` auf `flex-start` oder `flex-end` → beobachte die vertikale Ausrichtung
-* Ändere `justify-content: center` auf `flex-start` → beobachte die horizontale Ausrichtung
-* Ändere die Höhe von `300px` auf `100vh` → beobachte Zentrierung über die gesamte Viewport-Höhe
-
-##### Responsive Card-Layout mit Wrap
-
-* **Flexible Karten**, die automatisch umbrechen
-* Verwendet `flex-wrap: wrap` damit Items in die nächste Zeile rutschen
-* Jede Karte hat eine Mindestbreite, passt sich aber an den verfügbaren Platz an
-* Sehr praktisch für Produktlisten, Blog-Beiträge oder Dashboard-Widgets
-
-<LiveCss initialHtml={`
-<div class="card-container">
-  <div class="card">
-    <h4>Feature 1</h4>
-    <p>Beschreibung des ersten Features</p>
-  </div>
-  <div class="card">
-    <h4>Feature 2</h4>
-    <p>Beschreibung des zweiten Features</p>
-  </div>
-  <div class="card">
-    <h4>Feature 3</h4>
-    <p>Beschreibung des dritten Features</p>
-  </div>
-  <div class="card">
-    <h4>Feature 4</h4>
-    <p>Beschreibung des vierten Features</p>
-  </div>
-</div>
-`} initialCss={`
-.card-container {
-  display: flex;
-  flex-wrap: wrap;         /* Items umbrechen, wenn nicht genug Platz */
-  gap: 20px;               /* Abstand zwischen Karten */
-  padding: 20px;
-  background: #f9fafb;
-}
-
-.card {
-  flex-grow: 1;            /* Wachsen, um Platz zu füllen */
-  flex-shrink: 1;          /* Schrumpfen, wenn nötig */
-  flex-basis: 200px;       /* Mindestbreite 200px */
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.card h4 {
-  margin-top: 0;
-  color: #2563eb;
-}
-
-.card p {
-  margin-bottom: 0;
-  color: #6b7280;
-}
-`} />
-
-**Zum Experimentieren:**
-* Ändere `flex-basis: 200px` auf `300px` → beobachte, wann Karten umbrechen
-* Ändere `flex-grow: 1` auf `0` → beobachte, wie Karten nicht mehr wachsen
-* Setze `flex-wrap: nowrap` → beobachte, wie alle Karten in eine Zeile gezwängt werden
-* Füge weitere `<div class="card">` im HTML hinzu → beobachte die automatische Anpassung
-
-### Grid (`display: grid`)
-
-* Grundidee: Zweidimensionales Layout (in Zeilen und Spalten)
-* Elternelement wird zum Grid-Container
-    * Syntax: `display: grid;` oder `display: inline-grid;`
-        * `grid`: Block-Level Grid-Container
-        * `inline-grid`: Inline-Level Grid-Container
-        * Unterschied: `grid` nimmt die volle Breite ein, `inline-grid` nur so viel wie nötig
-    * Standardmäßig in einer Zeile und Spalte (Hauptachsen: horizontal und vertikal)
-* Kindelemente werden zu Grid-Items
-    * Kindelemente werden (standardmäßig) automatisch in einem Raster angeordnet
-    * Grid-Items können mit `grid-template-rows` und `grid-template-columns` in der Größe angepasst werden
-    * Beispiel:
-
-<LiveCss initialHtml={`
-<div class="container">
-  <div class="item" style="background:#bfdbfe; padding:8px;">Item 1</div>
-  <div class="item" style="background:#93c5fd; padding:8px;">Item 2</div>
-  <div class="item" style="background:#60a5fa; padding:8px;">Item 3</div>
-  <div class="item" style="background:#3b82f6; padding:8px;">Item 4</div>
-  <div class="item" style="background:#2563eb; padding:8px;">Item 5</div>
-  <div class="item" style="background:#1e40af; padding:8px; color:white;">Item 6</div>
-</div>
-`} initialCss={`
-.container {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr; /* Drei gleich breite Spalten */
-  grid-template-rows: auto;          /* Zeilenhöhe passt sich dem Inhalt an */
-  gap: 10px;                         /* Abstand zwischen den Grid-Items */
-}
-
-.item {
-  /* Grid-Items können individuell gestylt werden */
-}
-`} />
-
-    * Wichtige Container Eigenschaften:
-        * `display`: Definiert den Grid-Container (`grid` oder `inline-grid`)
-        * `grid-template-columns`: Definiert die Spalten des Grids (z.B. `100px`, `1fr`, `auto`)
-        * `grid-template-rows`: Definiert die Zeilen des Grids (z.B. `100px`, `1fr`, `auto`)
-        * `grid-template-areas`: Definiert benannte Bereiche im Grid für visuell lesbaren Code
-            * Jede Zeile wird in Anführungszeichen geschrieben, jeder Bereich bekommt einen Namen
-            * Grid-Items werden dann mit `grid-area: name;` den Bereichen zugeordnet
-            * Beispiel:
-            ```css
-            grid-template-areas:
-              "header header header"
-              "sidebar content content"
-              "footer footer footer";
-            ```
-            * Der gleiche Name kann mehrfach vorkommen, um einen Bereich über mehrere Zellen zu spannen
-            * Ein Punkt (`.`) markiert eine leere Zelle
-            * Die Struktur im Code spiegelt das visuelle Layout wider - sehr intuitiv!
-        * `gap`: Bestimmt den Abstand zwischen Grid-Items
-        * `justify-items`: Bestimmt die horizontale Ausrichtung der Grid-Items innerhalb ihrer Zellen (`start`, `end`, `center`, `stretch`)
-        * `align-items`: Bestimmt die vertikale Ausrichtung der Grid-Items innerhalb ihrer Zellen (`start`, `end`, `center`, `stretch`)
-        * `grid-auto-flow`: Bestimmt, wie automatisch platzierte Items im Grid angeordnet werden (`row`, `column`, `dense`)
-    * Wichtige Item Eigenschaften:
-        * `grid-area`: Weist ein Grid-Item einem benannten Bereich zu (definiert durch `grid-template-areas`)
-            * Beispiel: `grid-area: header;` (Item wird im "header"-Bereich platziert)
-        * `grid-column`: Bestimmt, in welchen Spalten ein Grid-Item platziert wird (z.B. `span 2` für zwei Spalten)
-        * `grid-row`: Bestimmt, in welchen Zeilen ein Grid-Item platziert wird (z.B. `span 2` für zwei Zeilen)
-        * `justify-self`: Überschreibt die `justify-items` Eigenschaft für ein einzelnes Grid-Item
-        * `align-self`: Überschreibt die `align-items` Eigenschaft für ein einzelnes Grid-Item
-
-#### Spezielle Grid-Funktionen
-
-##### `repeat()` - Wiederholungen vereinfachen
-
-* **Zweck**: Vermeidet repetitiven Code bei sich wiederholenden Spalten/Zeilen
-* **Syntax**: `repeat(Anzahl, Muster)`
-* Beispiele:
-    * `repeat(3, 1fr)` → `1fr 1fr 1fr` (drei gleich breite Spalten)
-    * `repeat(4, 100px)` → `100px 100px 100px 100px` (vier Spalten à 100px)
-    * `repeat(2, 100px 200px)` → `100px 200px 100px 200px` (Muster wird wiederholt)
-
-<LiveCss initialHtml={`
-<div class="grid-repeat">
-  <div class="item">1</div>
-  <div class="item">2</div>
-  <div class="item">3</div>
-  <div class="item">4</div>
-  <div class="item">5</div>
-  <div class="item">6</div>
-</div>
-`} initialCss={`
-.grid-repeat {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);  /* Statt: 1fr 1fr 1fr */
-  gap: 10px;
-  padding: 10px;
-  background: #f3f4f6;
-}
-
-.item {
-  background: #60a5fa;
-  color: white;
-  padding: 20px;
-  text-align: center;
-  border-radius: 4px;
-}
-`} />
-
-**Zum Experimentieren:**
-* Ändere `repeat(3, 1fr)` auf `repeat(4, 1fr)` → beobachte, wie sich die Spaltenanzahl ändert
-* Ändere `1fr` auf `100px` → beobachte fixe Spaltenbreiten statt flexibler
-* Probiere `repeat(2, 100px 200px)` → beobachte alternierende Spaltenbreiten
-
-##### `minmax()` - Flexible Größengrenzen
-
-* **Zweck**: Definiert Mindest- und Maximalwerte für Spalten/Zeilen
-* **Syntax**: `minmax(min, max)`
-* Grid-Spalten/-Zeilen können zwischen diesen Werten flexibel wachsen
-* Beispiele:
-    * `minmax(100px, 1fr)` → Mindestens 100px, maximal 1 Bruchteil des verfügbaren Platzes
-    * `minmax(200px, 400px)` → Zwischen 200px und 400px
-    * `minmax(auto, 1fr)` → Mindestens so groß wie der Inhalt, maximal 1fr
-
-<LiveCss initialHtml={`
-<div class="grid-minmax">
-  <div class="item">Kurz</div>
-  <div class="item">Mittellanger Text</div>
-  <div class="item">Sehr langer Text, der viel Platz braucht</div>
-</div>
-`} initialCss={`
-.grid-minmax {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr));
-  gap: 10px;
-  padding: 10px;
-  background: #f3f4f6;
-}
-
-.item {
-  background: #8b5cf6;
-  color: white;
-  padding: 20px;
-  text-align: center;
-  border-radius: 4px;
-}
-`} />
-
-**Zum Experimentieren:**
-* Ändere `minmax(150px, 1fr)` auf `minmax(50px, 1fr)` → beobachte, wie Spalten schmaler werden können
-* Ändere den Max-Wert auf `minmax(150px, 300px)` → beobachte die Obergrenze für Spaltenbreite
-* Ändere auf `minmax(auto, 1fr)` → beobachte, wie sich Spalten am Inhalt orientieren
-
-##### `auto-fit` vs `auto-fill` - Responsive Grids
-
-* **Zweck**: Automatische Anzahl von Spalten basierend auf verfügbarem Platz
-* **Beide** erstellen so viele Spalten wie möglich (abhängig von der Container-Breite)
-* **Unterschied** liegt im Verhalten bei wenigen Items:
-
-**`auto-fill`:**
-* Erstellt so viele Spalten wie möglich
-* **Leere Spalten bleiben erhalten** (auch wenn keine Items da sind)
-* Grid-Tracks existieren, sind aber leer
-
-**`auto-fit`:**
-* Erstellt so viele Spalten wie möglich
-* **Leere Spalten kollabieren** (werden auf 0px reduziert)
-* Items können sich den zusätzlichen Platz teilen
-
-<LiveCss initialHtml={`
-<div>
-  <h4 style="margin: 10px;">auto-fill (leere Spalten bleiben)</h4>
-  <div class="grid-autofill">
-    <div class="item">1</div>
-    <div class="item">2</div>
-    <div class="item">3</div>
-  </div>
-
-  <h4 style="margin: 10px;">auto-fit (leere Spalten kollabieren)</h4>
-  <div class="grid-autofit">
-    <div class="item">1</div>
-    <div class="item">2</div>
-    <div class="item">3</div>
-  </div>
-</div>
-`} initialCss={`
-.grid-autofill {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 10px;
-  padding: 10px;
-  background: #fef3c7;
-  margin-bottom: 20px;
-}
-
-.grid-autofit {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  padding: 10px;
-  background: #dbeafe;
-}
-
-.item {
-  background: #2563eb;
-  color: white;
-  padding: 30px 20px;
-  text-align: center;
-  border-radius: 4px;
-}
-`} />
-
-**Zum Experimentieren (hier siehst du den Unterschied am besten!):**
-* Ändere `minmax(120px, 1fr)` auf `minmax(80px, 1fr)` → beobachte, wie mehr Spalten entstehen und der Unterschied noch deutlicher wird
-* Füge im HTML weitere `<div class="item">4</div>` hinzu → beobachte, wie sich das Verhalten ändert wenn alle Spalten gefüllt sind
-* Ändere `minmax(120px, 1fr)` auf `minmax(200px, 1fr)` → beobachte, wie weniger Spalten entstehen
-* **Wichtig**: Achte darauf, wie breit die Items in `auto-fill` vs `auto-fit` sind - bei auto-fit sind sie breiter, weil leere Spalten kollabieren
-
-* **Faustregel**:
-    * `auto-fit` verwenden, wenn Items den gesamten Platz ausfüllen sollen
-    * `auto-fill` verwenden, wenn eine feste Spaltengröße gewünscht ist, auch bei wenigen Items
-
-#### Häufige Grid-Layouts
-
-##### Holy Grail Layout (Header, Sidebar, Content, Footer)
-
-* **Klassisches Webseitenlayout** mit allen typischen Bereichen
-* Verwendet `grid-template-areas` für visuell lesbaren Code
-* Die Struktur im CSS spiegelt das Layout visuell wider
-* Perfekt für traditionelle Webseiten, Blogs oder Dokumentationsseiten
-
-:::info Warum "Holy Grail"?
-Der Name kommt aus der frühen Webentwicklung (2000er Jahre).
-Dieses Layout war der "heilige Gral" - etwas, das alle suchten, aber kaum jemand sauber umsetzen konnte.
-Vor Flexbox und Grid musste man mit Floats, Tables oder komplexen Positioning-Tricks arbeiten,
-um gleichhohe Spalten und einen klebenden Footer zu erreichen.
-Es gab hunderte von Tutorials, jeder Ansatz hatte Probleme.
-Mit Grid ist es heute trivial - ein paar Zeilen CSS und fertig.
-Der historische Name ist geblieben, um dieses klassische Layout-Pattern zu beschreiben.
+:::info Warum „Holy Grail“?
+Der Name stammt aus den 2000er Jahren. Dieses Layout war der „heilige Gral“: Alle wollten es, kaum jemand konnte es sauber umsetzen. Vor Flexbox und Grid musste man mit Floats, Tabellen oder Positionierungstricks arbeiten, um gleich hohe Spalten und eine Fußzeile am unteren Rand hinzubekommen. Mit Grid sind es heute ein paar Zeilen CSS.
 :::
 
 <LiveCss initialHtml={`
@@ -1221,14 +329,14 @@ Der historische Name ist geblieben, um dieses klassische Layout-Pattern zu besch
 `} initialCss={`
 .page-layout {
   display: grid;
-  grid-template-columns: 30vw 1fr;     /* Sidebar 30% des viewports, Rest flexibel */
-  grid-template-rows: 4em 1fr 4em;    /* Header, Content, Footer */
-  grid-template-areas:                  /* Visuell definiertes Layout */
+  grid-template-columns: 30vw 1fr;     /* Sidebar 30 % des Viewports, Rest flexibel */
+  grid-template-rows: 4em 1fr 4em;     /* Header, Content, Footer */
+  grid-template-areas:                 /* Layout als Zeichnung */
     "header header"
     "sidebar content"
     "footer footer";
   gap: 10px;
-  min-height: 100vh; /* mindestens volle Viewport-Höhe, damit der footer unten hängt */
+  min-height: 100vh; /* mindestens volle Viewport-Höhe, damit der Footer unten hängt */
 }
 
 header {
@@ -1262,17 +370,16 @@ footer {
 }
 `} />
 
+Hier kommt das Layout übrigens ganz ohne Klassen für die Bereiche aus. Weil das HTML semantische Elemente (`<header>`, `<aside>`, `<main>`, `<footer>`) verwendet, reichen Element-Selektoren.
+
 **Zum Experimentieren:**
-* Ändere die Sidebar-Breite von `200px` auf `300px` in `grid-template-columns`
-* Ändere die `grid-template-areas` um die Sidebar rechts zu platzieren: `"header header"`, `"content sidebar"`, `"footer footer"`
-* Füge eine zweite Sidebar hinzu, indem du `grid-template-columns: 200px 1fr 200px;` verwendest
 
-##### Responsive Auto-Grid (Bildergalerie)
+* Ändere die Sidebar-Breite in `grid-template-columns` von `30vw` auf `200px`.
+* Setze die Sidebar nach rechts, indem du die mittlere Zeile in `grid-template-areas` zu `"content sidebar"` änderst und die Spalten in `grid-template-columns` tauschst.
 
-* **Automatisch umbrechndes Grid** ohne Media Queries
-* Verwendet `repeat(auto-fit, minmax())` für automatische Anpassung
-* Items haben Mindest- und Maximalbreite, Grid füllt verfügbaren Platz optimal
-* Ideal für Bildergalerien, Produktlisten oder Dashboards mit gleichgroßen Elementen
+#### Galerie: ein Raster, das von selbst umbricht
+
+Besonders nützlich ist die Kombination `repeat(auto-fit, minmax(150px, 1fr))`. Sie bedeutet: Lege so viele Spalten an, wie hineinpassen, jede mindestens 150px breit, und verteile den Rest gleichmäßig. Das Raster bricht damit von selbst um, wenn der Platz kleiner wird, ganz ohne Media Query.
 
 <LiveCss initialHtml={`
 <div class="gallery">
@@ -1282,14 +389,11 @@ footer {
   <div class="gallery-item">Bild 4</div>
   <div class="gallery-item">Bild 5</div>
   <div class="gallery-item">Bild 6</div>
-  <div class="gallery-item">Bild 7</div>
-  <div class="gallery-item">Bild 8</div>
 </div>
 `} initialCss={`
 .gallery {
   display: grid;
-  /* auto-fit: So viele Spalten wie möglich */
-  /* minmax(150px, 1fr): Mind. 150px, max. gleichmäßig verteilt */
+  /* so viele Spalten wie passen, jede mind. 150px, Rest gleichmäßig */
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 15px;
   padding: 20px;
@@ -1307,556 +411,154 @@ footer {
 `} />
 
 **Zum Experimentieren:**
-* Ändere `minmax(150px, 1fr)` auf `minmax(100px, 1fr)` → beobachte, wie mehr Spalten entstehen
-* Ändere `auto-fit` auf `auto-fill` → beobachte den Unterschied im Verhalten
-* Füge weitere `<div class="gallery-item">Bild 9</div>` im HTML hinzu → beobachte die automatische Anpassung
-* Ändere `1fr` auf `200px` in minmax → beobachte fixe maximale Spaltenbreite
 
-##### Asymmetrisches Dashboard-Layout
+* Ändere `minmax(150px, 1fr)` auf `minmax(250px, 1fr)`. Es passen weniger Spalten nebeneinander, die Bilder rutschen in neue Zeilen.
+* Ersetze die ganze Angabe durch `repeat(3, 1fr)`. Jetzt gibt es immer genau drei Spalten, egal wie schmal es wird.
 
-* **Komplexes Layout** mit unterschiedlich großen Bereichen
-* Verwendet `grid-column` und `grid-row` zum Spannen über mehrere Zellen
-* Verschiedene Widgets nehmen unterschiedlich viel Platz ein
-* Typisch für Dashboards, Admin-Panels oder moderne Landing Pages
+### Flexbox oder Grid?
 
-<LiveCss initialHtml={`
-<div class="dashboard">
-  <div class="widget widget-large">Haupt-Widget (breit)</div>
-  <div class="widget widget-tall">Statistik (hoch)</div>
-  <div class="widget">Widget 1</div>
-  <div class="widget">Widget 2</div>
-  <div class="widget widget-wide">Breites Widget</div>
-</div>
-`} initialCss={`
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);  /* 3 gleich breite Spalten */
-  grid-template-rows: repeat(3, 30vh);   /* 3 Zeilen à 120px */
-  gap: 15px;
-  background: #f9fafb;
-}
+| | Flexbox | Grid |
+|---|---|---|
+| **Achsen** | eine (Zeile oder Spalte) | zwei (Zeilen und Spalten) |
+| **Ausgangspunkt** | Inhalt: Elemente bringen ihre Größe mit, Flexbox verteilt den Rest | Raster: Der Container gibt die Spalten vor, Elemente fügen sich ein |
+| **Typisch für** | Navigation, Button-Gruppen, Elemente zentrieren | Seitengerüst, Kartenraster, Galerien |
 
-.widget {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  color: #1f2937;
-}
+Beide lassen sich kombinieren, etwa Grid für das Gerüst der Seite und Flexbox innerhalb des Headers. Für Sonderfälle, die bewusst aus dem Fluss herausfallen, gibt es die Eigenschaft `position`. Beispiele sind ein Overlay über einem Bild oder eine Kopfzeile, die beim Scrollen am oberen Rand kleben bleibt (`position: sticky`). Ein Layoutsystem für ganze Seiten ist `position` nicht.
 
-.widget-large {
-  grid-column: span 2;   /* Nimmt 2 Spalten ein */
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.widget-tall {
-  grid-row: span 2;      /* Nimmt 2 Zeilen ein */
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.widget-wide {
-  grid-column: span 3;   /* Nimmt alle 3 Spalten ein */
-  background: #f3e8ff;
-  color: #6b21a8;
-}
-`} />
-
-**Zum Experimentieren:**
-* Ändere `grid-column: span 2` beim `.widget-large` auf `span 3` → beobachte, wie das Widget die ganze Breite einnimmt
-* Ändere `grid-row: span 2` beim `.widget-tall` auf `span 3` → beobachte, wie das Widget alle Zeilen einnimmt
-* Ändere `grid-template-columns: repeat(3, 1fr)` auf `repeat(4, 1fr)` → beobachte ein 4-Spalten-Layout
-* Füge ein neues Widget mit `grid-column: 2 / 4; grid-row: 2 / 3;` hinzu → beobachte präzise Positionierung
-
-### Vergleich Flexbox vs. Grid
-
-* Flexbox ist ideal für eindimensionale Layouts (entweder in einer Zeile oder Spalte)
-    * Beispiel: Navigationsleisten, Kartenlayouts, einfache Spaltenlayouts
-    * 2 Dimensionalität nur durch Verschachtelung von Flex-Containern
-* Grid ist ideal für zweidimensionale Layouts (in Zeilen und Spalten)
-    * Beispiel: komplexe Webseitenlayouts, Galerien, Dashboard-Layouts
-* Beide können kombiniert werden, um komplexe Layouts zu erstellen
-
-## 7. Responsive Design
-
-* **Grundidee**: Webseiten/Web Applikationen passen sich automatisch an verschiedene Bildschirmgrößen und Geräte an
-* **Ziel**: Gleiche Inhalte, aber optimierte Darstellung für jeden Kontext
-
-### Das Fundament: Flexibles Design zuerst
-
-Die wichtigste Lektion beim Responsive Design: **Je mehr Vorarbeit du in flexible Layouts und Größen investierst, desto weniger Media Queries brauchst du.**
-
-:::tip Weniger ist mehr
-
-Viele Entwickler greifen zu schnell zu Media Queries, dabei lassen sich die meisten responsive Anforderungen schon durch cleveres Basis-Design lösen. Media Queries sollten die Ausnahme sein, nicht die Regel.
-
+:::tip Zum Nachschlagen
+* [MDN: Basic concepts of flexbox (alle Container- und Item-Eigenschaften)](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts)
+* [MDN: Basic concepts of grid layout](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Basic_concepts)
+* [MDN: `grid-template-areas`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-template-areas)
+* [MDN: `repeat()` mit `auto-fit` und `auto-fill`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/repeat)
+* [MDN: Grid im Verhältnis zu anderen Layoutmethoden](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods)
+* [MDN: `position`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position)
 :::
 
-#### Was macht ein Layout "von Natur aus" responsiv?
+## 6. Responsive Design
 
-**✅ Gute Basis (wenig bis keine Media Queries nötig):**
+Dieselbe Seite muss auf einem Smartphone im Hochformat genauso funktionieren wie auf einem breiten Desktop-Monitor. Statt für jedes Gerät eine eigene Version zu bauen, passt sich **ein** Layout an den verfügbaren Platz an: gleiche Inhalte, angepasste Darstellung.
+
+### Erst flexibel bauen, dann gezielt eingreifen
+
+Den größten Teil der Arbeit hast du mit den vorigen Abschnitten schon erledigt. Relative Einheiten, `max-width` statt fester Breiten, Flexbox und das selbst umbrechende Grid reagieren von sich aus auf den Platz. **Media Queries** brauchst du nur dort, wo das Layout trotzdem bricht, etwa wenn die Navigation nicht mehr in eine Zeile passt oder die Seitenleiste unter den Inhalt wandern soll. Brauchst du für ein einziges Layout viele Media Queries, ist meist die Basis nicht flexibel genug.
+
+Voraussetzung ist das **Viewport-Meta-Tag** aus dem HTML-Kapitel (`<meta name="viewport" content="width=device-width, initial-scale=1.0">`). Ohne es tun Mobilbrowser so, als wären sie ein breiter Desktop-Bildschirm, und verkleinern die ganze Seite. Deine Media Queries würden dann nicht wie gedacht greifen.
+
+### Media Queries: Mobile First, Breakpoints am Inhalt
+
+Eine Media Query wendet Regeln nur an, wenn eine Bedingung erfüllt ist, typischerweise eine Mindestbreite des Viewports.
+
+* **Mobile First**: Du schreibst zuerst die Stile für schmale Bildschirme und erweiterst sie mit `min-width` für mehr Platz. Das zwingt dich, beim Wesentlichen anzufangen, und Erweitern ist einfacher als Zurückbauen.
+* **Breakpoints am Inhalt**: Setze Breakpoints nicht nach Gerätelisten („Tablet = 768px“), sondern dort, wo **dein** Layout bricht. Zieh das Browserfenster zusammen und beobachte, ab wann es eng wird. Gerätegrößen ändern sich ständig, dein Inhalt nicht.
+
+Für das Holy Grail Layout von oben heißt das: Auf schmalen Bildschirmen stehen alle Bereiche untereinander, erst ab genug Platz kommt die Seitenleiste daneben.
 
 ```css
-.container {
-  width: min(90%, 1200px);           /* Maximal 1200px, sonst 90% */
-  padding: clamp(1rem, 3vw, 3rem);   /* Wächst flüssig mit Viewport */
-}
-
-.grid {
+/* Basis: schmale Bildschirme, alles untereinander */
+.page-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: clamp(1rem, 2vw, 2rem);
+  grid-template-areas:
+    "header"
+    "content"
+    "sidebar"
+    "footer";
 }
 
-.text {
-  font-size: clamp(1rem, 2vw, 1.25rem);  /* Responsive Typografie */
-  line-height: 1.6;
-}
-```
-
-**Warum funktioniert das ohne Media Queries?**
-* `min()`, `max()`, `clamp()` passen sich automatisch an
-* `repeat(auto-fit, minmax(...))` erstellt automatisch responsive Grids
-* Relative Einheiten (`%`, `vw`, `rem`) skalieren mit dem Kontext
-* Flexbox und Grid sind von Natur aus flexibel
-
-**❌ Schlechte Basis (viele Media Queries nötig):**
-
-```css
-.container {
-  width: 1200px;                     /* Fixe Breite */
-  padding: 40px;                     /* Fixe Abstände */
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: 300px 300px 300px 300px;  /* Fixe Spalten */
-  gap: 20px;
-}
-
-.text {
-  font-size: 18px;                   /* Fixe Schriftgröße */
-}
-
-/* Jetzt brauchst du Media Queries für jede Bildschirmgröße */
-@media (max-width: 1200px) { /* Anpassungen */ }
-@media (max-width: 992px) { /* Anpassungen */ }
-@media (max-width: 768px) { /* Anpassungen */ }
-@media (max-width: 576px) { /* Anpassungen */ }
-```
-
-**Die Faustregel:**
-* Wenn du mehr als 2-3 Media Queries für ein Layout brauchst, ist dein Basis-Design wahrscheinlich nicht flexibel genug
-* Fixe Pixel-Werte sind oft ein Zeichen, dass das Design nicht responsive gedacht wurde
-
-### Media Queries: Wenn sie wirklich nötig sind
-
-Media Queries sind dann sinnvoll, wenn:
-* **Strukturelle Änderungen** nötig sind (z.B. Navigation von horizontal zu vertikal)
-* **Inhalte neu angeordnet** werden müssen (z.B. Sidebar unter den Content verschieben)
-* **Funktionen geändert** werden (z.B. Desktop-Hover zu Mobile-Touch)
-
-#### Mobile First vs Desktop First
-
-**Mobile First (empfohlen):**
-* Basis-Styles für kleine Bildschirme
-* Media Queries erweitern für größere Screens mit `min-width`
-* Vorteile:
-    * Performance: Kleinere Geräte laden weniger CSS
-    * Erzwingt Fokus auf das Wesentliche
-    * Einfacher zu erweitern als zu reduzieren
-
-```css
-/* Basis: Mobile */
-.navigation {
-  flex-direction: column;
-}
-
-/* Ab 768px: Tablet und größer */
-@media (min-width: 768px) {
-  .navigation {
-    flex-direction: row;
-  }
-}
-
-/* Ab 1024px: Desktop */
-@media (min-width: 1024px) {
-  .navigation {
-    gap: 2rem;
+/* Ab hier ist Platz für die Seitenleiste */
+@media (min-width: 48rem) {
+  .page-layout {
+    grid-template-columns: 200px 1fr;
+    grid-template-areas:
+      "header header"
+      "sidebar content"
+      "footer footer";
   }
 }
 ```
 
-**Desktop First:**
-* Basis-Styles für große Bildschirme
-* Media Queries reduzieren für kleinere Screens mit `max-width`
-* Nachteil: Mobile Geräte müssen alle Desktop-Styles überschreiben
+### Container Queries: Komponenten reagieren auf ihren Platz
 
-```css
-/* Basis: Desktop */
-.navigation {
-  flex-direction: row;
-  gap: 2rem;
-}
+Media Queries fragen nur nach der Größe des **Viewports**. Eine Produktkarte steckt aber mal im breiten Hauptbereich und mal in einer schmalen Seitenleiste, bei derselben Fensterbreite. Eine Media Query kann diese beiden Fälle nicht unterscheiden.
 
-/* Bis 1023px: Tablet */
-@media (max-width: 1023px) {
-  .navigation {
-    gap: 1rem;
-  }
-}
-
-/* Bis 767px: Mobile */
-@media (max-width: 767px) {
-  .navigation {
-    flex-direction: column;
-  }
-}
-```
-
-#### Best Practices für Breakpoints
-
-**👉 Nicht an Geräten orientieren, sondern am Design:**
-
-* ❌ Schlecht: "Smartphone = 576px, Tablet = 768px"
-* ✅ Gut: "Bei ~650px bricht meine Navigation, also setze ich dort einen Breakpoint"
-
-**Praxisbeispiel:**
-1. Baue dein Layout mit flexiblem CSS
-2. Ziehe das Browserfenster zusammen
-3. Markiere die Stellen, wo das Layout "bricht" oder hässlich wird
-4. **Genau dort** setzt du Breakpoints
-
-```css
-/* Navigation funktioniert bis ~720px gut */
-@media (max-width: 720px) {
-  nav ul {
-    flex-direction: column;
-  }
-}
-
-/* Grid wird bei ~900px zu eng */
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-}
-```
-
-**Häufige Breakpoint-Bereiche (als Orientierung, nicht als Regel):**
-* `≤ 640px` - Kleine Smartphones
-* `641-768px` - Große Smartphones, kleine Tablets
-* `769-1024px` - Tablets, kleine Laptops
-* `≥ 1025px` - Desktop
-
-**Aber**: Teste immer dein spezifisches Design und setze Breakpoints dort, wo **dein** Layout sie braucht.
-
-### Container Queries: Die Zukunft des komponentenbasierten Designs
-
-Container Queries sind ein Game-Changer für modernes CSS, besonders im Kontext von wiederverwendbaren Komponenten.
-
-#### Das Problem mit Media Queries
-
-**Szenario**: Du hast eine Produktkarte, die an verschiedenen Stellen verwendet wird:
-* In der Hauptseite (breiter Container)
-* In einer schmalen Sidebar (schmaler Container)
-
-**Problem**: Media Queries reagieren nur auf die **Viewport-Breite**, nicht auf den Container:
-
-```css
-@media (min-width: 600px) {
-  .product-card {
-    display: flex;  /* Nebeneinander */
-  }
-}
-```
-
-→ Auf einem 1200px breiten Bildschirm wird die Karte **immer** als Flexbox dargestellt, auch wenn sie in einer 300px schmalen Sidebar ist. Das sieht dann kaputt aus.
-
-#### Die Lösung: Container Queries
-
-Container Queries reagieren auf die **Breite des Containers**, nicht des Viewports:
-
-```css
-/* Container definieren */
-.sidebar,
-.main-content {
-  container-type: inline-size;  /* Aktiviert Container Queries */
-  container-name: card-container;  /* Optional: Name vergeben */
-}
-
-/* Component passt sich dem Container an */
-.product-card {
-  display: block;  /* Standard: untereinander */
-}
-
-@container card-container (min-width: 400px) {
-  .product-card {
-    display: flex;  /* Nur wenn Container ≥400px */
-  }
-}
-```
-
-**Das Ergebnis:**
-* Karte in schmaler Sidebar (300px) → `display: block` (untereinander)
-* Karte in breitem Hauptbereich (800px) → `display: flex` (nebeneinander)
-* **Gleicher Component-Code, unterschiedliches Verhalten basierend auf verfügbarem Platz!**
-
-#### Praktisches Beispiel
+**Container Queries** fragen deshalb nach dem Platz des **umgebenden Containers**. Du markierst ein Element mit `container-type: inline-size` als Container, und Regeln in einem `@container`-Block beziehen sich auf dessen Breite. Im Beispiel steht zweimal dieselbe Karte mit demselben CSS. Nur der Container ist unterschiedlich breit:
 
 <LiveCss initialHtml={`
-<div class="demo-layout">
-  <div class="wide-container">
-    <h4>Breiter Container (600px)</h4>
-    <div class="product-card">
-      <img src="https://placehold.co/100x100" alt="Produkt">
-      <div class="card-content">
-        <h5>Produkt Name</h5>
-        <p>Beschreibung des Produkts</p>
-      </div>
-    </div>
+<div class="breit">
+  <div class="karte">
+    <div class="bild"></div>
+    <p>Dieselbe Karte im breiten Hauptbereich</p>
   </div>
-
-  <div class="narrow-container">
-    <h4>Schmaler Container (250px)</h4>
-    <div class="product-card">
-      <img src="https://placehold.co/100x100" alt="Produkt">
-      <div class="card-content">
-        <h5>Produkt Name</h5>
-        <p>Beschreibung des Produkts</p>
-      </div>
-    </div>
+</div>
+<div class="schmal">
+  <div class="karte">
+    <div class="bild"></div>
+    <p>Dieselbe Karte in der Seitenleiste</p>
   </div>
 </div>
 `} initialCss={`
-.demo-layout {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+.breit,
+.schmal {
+  container-type: inline-size; /* Breite dieses Elements ist abfragbar */
+  margin-bottom: 1rem;
 }
 
-.wide-container,
-.narrow-container {
-  container-type: inline-size;
+.breit  { width: 450px; }
+.schmal { width: 220px; }
+
+.karte {
   background: #f3f4f6;
-  padding: 15px;
+  padding: 10px;
   border-radius: 8px;
 }
 
-.wide-container {
-  width: 600px;
-}
-
-.narrow-container {
-  width: 250px;
-}
-
-/* Component: reagiert auf Container-Größe */
-.product-card {
-  display: block;
-  background: white;
-  border-radius: 4px;
-  padding: 10px;
-}
-
-.product-card img {
-  width: 100%;
-  height: auto;
+.bild {
+  height: 80px;
+  background: #60a5fa;
   border-radius: 4px;
 }
 
-/* Ab 350px Container-Breite: Horizontal */
+/* Nur wenn der Container mind. 350px breit ist: Bild neben Text */
 @container (min-width: 350px) {
-  .product-card {
+  .karte {
     display: flex;
-    gap: 15px;
+    align-items: center;
+    gap: 10px;
   }
 
-  .product-card img {
-    width: 100px;
-    height: 100px;
+  .bild {
+    width: 80px;
     flex-shrink: 0;
   }
 }
-
-.card-content h5 {
-  margin: 0 0 8px 0;
-  font-size: 1rem;
-}
-
-.card-content p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-h4 {
-  margin: 0 0 10px 0;
-  font-size: 0.875rem;
-  color: #1f2937;
-}
 `} />
 
-**Zum Experimentieren:**
-* Ändere `.wide-container { width: 600px; }` auf `300px` → beobachte, wie die Karte vertical wird
-* Ändere `@container (min-width: 350px)` auf `(min-width: 200px)` → beobachte, wann die Karte horizontal wird
+Ändere die Breite von `.breit` auf `300px`. Die Karte stapelt Bild und Text jetzt auch dort untereinander, obwohl sich am Browserfenster nichts geändert hat.
 
-#### Warum Container Queries wichtig sind
+:::info Ausblick: Komponenten in Frameworks
+In Frameworks wie React, Vue oder Svelte baust du Oberflächen aus wiederverwendbaren **Komponenten**. Dieselbe Karte erscheint in Listen, Seitenleisten und Dialogen. Daraus folgt ein Designprinzip: **Eine Komponente arbeitet mit dem Platz, den sie bekommt**, und muss nicht wissen, wo sie eingesetzt wird. Flexible Größen, Flexbox, Grid und Container Queries machen genau das möglich. Media Queries bleiben für das Gerüst der Seite.
+:::
 
-**Für komponentenbasiertes Design:**
-* Komponenten sind **selbstständig** und passen sich ihrem Container an
-* Du kannst die gleiche Komponente überall verwenden, ohne dir Gedanken über den Kontext zu machen
-* Besonders wichtig in React, Vue, Svelte etc., wo Komponenten wiederverwendbar sein sollen
+:::tip Zum Nachschlagen
+* [MDN: Responsive design](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design)
+* [MDN: Using media queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using)
+* [MDN: Viewport-Meta-Tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)
+* [MDN: Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)
+:::
 
-### Ausblick: Responsive Design in komponentenbasierten Frameworks
+## 7. Zusammenfassung
 
-In modernen Frontend-Frameworks wie **React**, **Vue** oder **Svelte** denkt man stark in **wiederverwendbaren Komponenten**. Das verändert auch die Art, wie wir über Responsive Design nachdenken.
+✅ **CSS (Cascading Style Sheets) trennt Darstellung von Struktur**: HTML beschreibt den Inhalt, ein externes Stylesheet per `<link>` gestaltet beliebig viele Seiten an einer Stelle
 
-#### Das Paradigma: Komponenten arbeiten mit dem Platz, den sie kriegen
+✅ **Jedes Element ist eine Box** aus Content, Padding, Border und Margin. Mit `box-sizing: border-box` ist `width` die tatsächliche Breite.
 
-**Traditionelle Denkweise (nicht ideal):**
-```jsx
-// React Component
-function ProductCard({ product }) {
-  // Komponente "weiß" wo sie verwendet wird
-  const isInSidebar = /* irgendwie ermitteln */;
+✅ **Spezifität ist das Gewicht eines Selektors**: Inline-Style vor ID vor Klasse vor Element. Niedrige Spezifität hält das CSS wartbar, ob mit semantischem Styling, BEM oder Utility-Klassen.
 
-  return (
-    <div className={isInSidebar ? "card-vertical" : "card-horizontal"}>
-      {/* ... */}
-    </div>
-  );
-}
-```
-→ Problem: Komponente muss ihren Kontext kennen, ist nicht wirklich wiederverwendbar
+✅ **Die Kaskade entscheidet Konflikte** in Stufen: Herkunft und Wichtigkeit, dann Spezifität, dann die Reihenfolge. `<style>` und `<link>` sind dabei gleichrangig.
 
-**Moderne Denkweise (empfohlen):**
-```jsx
-// React Component
-function ProductCard({ product }) {
-  // Komponente kennt ihren Kontext NICHT
-  // Sie passt sich einfach dem verfügbaren Platz an (via CSS)
-  return (
-    <div className="product-card">
-      {/* ... */}
-    </div>
-  );
-}
-```
+✅ **Vererbung füllt nur Lücken**: Text-Eigenschaften wie Farbe und Schrift erben, Box-Eigenschaften nicht. Jede direkte Regel schlägt einen geerbten Wert.
 
-```css
-/* CSS mit Container Queries */
-.product-card-wrapper {
-  container-type: inline-size;
-}
+✅ **Einheiten drücken Bezugsgrößen aus**: `rem` folgt der Schrifteinstellung, `%` und `vw` dem verfügbaren Raum. Das hilft beim Zoomen und auf allen Geräten.
 
-.product-card {
-  display: block;
-}
+✅ **Flexbox für eine Achse, Grid für zwei**: Mit `grid-template-areas` beschreibst du das Gerüst einer Seite, `repeat(auto-fit, minmax(...))` macht ein Raster von selbst responsiv.
 
-@container (min-width: 400px) {
-  .product-card {
-    display: flex;
-  }
-}
-```
-
-→ **Vorteil**: Die gleiche `<ProductCard>` kann überall verwendet werden:
-* In schmalen Sidebars → vertical
-* In breiten Content-Bereichen → horizontal
-* In Grid-Layouts → passt sich der Grid-Zelle an
-
-**Die Komponente selbst muss nichts über ihren Kontext wissen!**
-
-#### Flexible Design-Prinzipien in der Praxis
-
-**1. Komponenten denken in Platz, nicht in Geräten**
-
-```css
-/* ❌ Schlecht: An Geräte gebunden */
-@media (max-width: 768px) {
-  .button {
-    width: 100%;  /* "Auf Tablets volle Breite" */
-  }
-}
-
-/* ✅ Gut: Flexibel und kontextunabhängig */
-.button {
-  width: min(200px, 100%);  /* Maximal 200px, sonst volle Breite */
-}
-```
-
-**2. Container Queries für echte Komponentenisolation**
-
-```css
-/* Component definiert seinen eigenen Container */
-.card-container {
-  container-type: inline-size;
-}
-
-/* Component reagiert auf SEINEN Container, nicht den Viewport */
-@container (min-width: 300px) {
-  .card-image {
-    float: left;
-    width: 100px;
-  }
-}
-```
-
-**3. Intrinsic Design: Komponenten haben eine "natürliche" Größe**
-
-```css
-/* Komponente hat eine bevorzugte Breite, ist aber flexibel */
-.widget {
-  width: clamp(250px, 50%, 400px);
-  /* Min 250px, bevorzugt 50%, max 400px */
-}
-```
-
-#### Best Practices für komponentenbasierte Frameworks
-
-**✅ Do:**
-* Schreibe CSS so, dass Komponenten **unabhängig** vom Kontext funktionieren
-* Nutze Container Queries statt Media Queries für Komponenten
-* Verwende flexible Größen (`clamp`, `min`, `max`, `%`)
-* Teste Komponenten in verschiedenen Container-Größen, nicht nur auf verschiedenen Viewports
-
-**❌ Don't:**
-* Vermeide es, den "globalen" Kontext in Komponenten zu prüfen
-* Schreibe keine Media Queries innerhalb von Komponenten (außer für echte Viewport-Änderungen wie Orientierung)
-* Vermeide fixe Pixel-Größen in wiederverwendbaren Komponenten
-
-#### Zusammenfassung: Das moderne Responsive Paradigma
-
-**Alte Welt:**
-* Breakpoints für jeden Bildschirm
-* Komponenten kennen ihren Kontext
-* Viele Media Queries
-
-**Neue Welt:**
-* Flexible Basis-Layouts (Flexbox, Grid, relative Einheiten)
-* Komponenten passen sich automatisch an verfügbaren Platz an
-* Container Queries für Komponentenisolation
-* Wenige, inhaltlich begründete Media Queries nur wo wirklich nötig
-
-**Das Ziel**: Komponenten, die überall funktionieren, ohne zu wissen wo sie sind.
-
-## 8. Zusammenfassung
-
-Die wichtigsten Punkte zur Darstellung einer Webseite mit CSS:
-
-* **Box-Modell**: Jedes Element ist ein Rechteck aus Content, Padding, Border und Margin – die Gesamtgröße setzt sich (standardmäßig) aus allen vier Bereichen zusammen
-* **Spezifität**: Inline (1000) > IDs (100) > Klassen (10) > Elemente (1) – spezifischere Regeln überschreiben allgemeinere
-* **External Stylesheets**: Standardmethode für größere Projekte, da wiederverwendbar und wartbar (trotz niedrigster Spezifität)
-* **Cascading**: CSS-Regeln "fallen herab" und werden durch Herkunft, Spezifität und Quellreihenfolge aufgelöst
-* **Flexbox vs. Grid**: Flexbox für 1D-Layouts (Zeile oder Spalte), Grid für 2D-Layouts (Zeilen und Spalten gleichzeitig)
-* **Relative Einheiten**: `rem`, `em`, `%`, `vw`/`vh` für bessere Skalierbarkeit statt fixer Pixel
-* **Media Queries**: Media Queries an Breakpoints orientieren, wo das Layout bricht – nicht an starren Geräteklassen
-* **Container Queries**: Reagieren auf Container-Größe statt Viewport – ideal für wiederverwendbare Komponenten
-
-
+✅ **Responsive heißt erst flexibel bauen**: Media Queries Mobile First und nur dort, wo der Inhalt bricht. Container Queries lassen Komponenten auf ihren eigenen Platz reagieren.
