@@ -78,7 +78,7 @@ Diese Evolution zeigt, wie aus einem System zum Austausch von Dokumenten eine un
 * **Nutzer-Interaktion**: Daten eingeben, Formulare absenden, einfache Berechnungen durchführen.
 
 :::danger Sicherheit von Anfang an
-Mit Interaktivität kommen neue **Sicherheitsrisiken**: Wenn Nutzer Daten eingeben können, können Angreifer schädliche Daten eingeben. Erste Cross-Site-Scripting (XSS) und SQL-Injection Angriffe tauchen auf. Sicherheit ist kein nachträglicher Gedanke - deshalb widmen wir Kapitel 5 vollständig diesem Thema!
+Mit Interaktivität kommen neue **Sicherheitsrisiken**: Wenn Nutzer Daten eingeben können, können Angreifer schädliche Daten eingeben. Erste Cross-Site-Scripting (XSS) und SQL-Injection Angriffe tauchen auf. Sicherheit ist kein nachträglicher Gedanke - deshalb widmen wir Kapitel 6 vollständig diesem Thema!
 :::
 
 ### Phase 3: Web-Applikationen (2000er)
@@ -90,7 +90,7 @@ Mit Interaktivität kommen neue **Sicherheitsrisiken**: Wenn Nutzer Daten eingeb
     * **Sensible Daten** (E-Mails, Standorte) im Browser.
     * **Authentifizierung** wird kritisch - wer darf was sehen?
     * **Zahlungen**, persönliche Informationen im Web.
-    * → **Sicherheit wird zum zentralen Thema** (Kapitel 5).
+    * → **Sicherheit wird zum zentralen Thema** (Kapitel 6).
 * Gleichzeitig wird das Web und damit einhergehende **Herausforderungen immer komplexer**:
     * **Browser-Kompatibilität**: Verschiedene Browser mit unterschiedlichen Implementierungen.
     * **Performance-Optimierung**: Ladezeiten, Reaktionsfähigkeit.
@@ -106,7 +106,7 @@ Mit Interaktivität kommen neue **Sicherheitsrisiken**: Wenn Nutzer Daten eingeb
 * **Sicherheit wird kritisch**:
     * **Banking-Apps**, Gesundheitsdaten, E-Commerce - alles im Browser.
     * **Milliarden von Nutzern** weltweit - ein attraktives Ziel für Angreifer.
-    * → **Deshalb ist Kapitel 5 (Sicherheit) so wichtig**.
+    * → **Deshalb ist Kapitel 6 (Sicherheit) so wichtig**.
 
 ## 3. Warum Web-Technologien lernen? - Die Unvermeidbarkeit des Webs
 
@@ -219,17 +219,17 @@ Um die **Besonderheiten** und **Vorteile** von Web-Technologien zu verstehen, hi
 
 Aus den **Web-Prinzipien** ergeben sich technische Schichten, die wir in diesem Kurs Schritt für Schritt behandeln:
 
-### Kapitel 2: Grundlagen des Internets
+### Kapitel 2: Grundbausteine des Internets
 
 * Wie funktioniert **Kommunikation** im Web?
 * **HTTP/HTTPS**, **DNS**, **TCP/IP**.
 * Wie kommt eine Anfrage vom Browser zum Server und zurück?
 
-### Kapitel 3: Den Browser mit Inhalt füllen
+### Kapitel 3: JavaScript - die Sprache des Webs
 
-* Wie zeige ich **Inhalte** im Browser an?
-* **HTML** (Struktur), **CSS** (Styling), **JavaScript** (Verhalten).
-* Wie baue ich interaktive, ansprechende Webseiten?
+* Die **Programmiersprache** des Webs - im Browser wie im Backend.
+* **Grundlagen** (Variablen, Funktionen, Objekte) und **asynchrone Programmierung**.
+* Das Fundament, auf dem sowohl Backend als auch Frontend aufbauen.
 
 ### Kapitel 4: Über den Browserrand schauen
 
@@ -237,13 +237,19 @@ Aus den **Web-Prinzipien** ergeben sich technische Schichten, die wir in diesem 
 * **Node.js**, **TypeScript**, **Datenbanken**, **Web-Services**.
 * Wie baue ich ein Backend, das Daten persistent speichert und bereitstellt?
 
-### Kapitel 5: Sicherheit von Web-Applikationen
+### Kapitel 5: Den Browser mit Inhalt füllen
+
+* Wie zeige ich **Inhalte** im Browser an und mache sie interaktiv?
+* **HTML** (Struktur), **CSS** (Styling), **Verhalten im Browser** (DOM, Events).
+* Wie baue ich ansprechende Oberflächen, die mit dem Backend sprechen?
+
+### Kapitel 6: Sicherheit von Web-Applikationen
 
 * Wie schütze ich meine Web-Applikation und die Daten meiner Nutzer?
 * **HTTPS**, **Authentifizierung**, **Autorisierung**, **XSS**, **CSRF**, **SQL-Injection**.
 * Warum Sicherheit **kein nachträglicher Gedanke** sein darf.
 
-### Kapitel 6: Deployment von Web-Applikationen
+### Kapitel 7: Deployment von Web-Applikationen
 
 * Wie bringe ich meine Web-Applikation **produktiv** ins Internet?
 * **Hosting-Modelle**, **Containerisierung**, **Cloud Computing**, **CI/CD**.

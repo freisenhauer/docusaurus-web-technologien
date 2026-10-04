@@ -4,15 +4,16 @@ title: "1. Vom Browser ins Backend denken"
 description: "Verstehe den Unterschied zwischen statischen und dynamischen Inhalten und lerne, warum moderne Webanwendungen ein Backend benötigen"
 ---
 
-## 1. Warum reicht der Browser nicht aus?
+## 1. Warum brauchen wir ein Backend?
 
-Bisher haben wir uns vor allem mit dem Frontend beschäftigt - HTML, CSS und JavaScript im Browser. Aber was, wenn du Daten speichern willst? Was, wenn Nutzer miteinander interagieren sollen? Was, wenn Inhalte personalisiert werden müssen?
+Aus den ersten Kapiteln wissen wir bereits: Das Web funktioniert nach dem **Client-Server-Prinzip**. Und mit JavaScript kennen wir nun eine Sprache, mit der wir Logik programmieren können. Bleibt eine grundlegende Frage: **Wo läuft eine Web-Anwendung eigentlich - und wo liegen ihre Daten?**
 
-**Die Grenzen des Browsers:**
-* **Keine dauerhafte Speicherung**: LocalStorage und Cookies sind auf den einzelnen Browser beschränkt und können vom Nutzer gelöscht werden
-* **Keine zentrale Datenverwaltung**: Jeder Browser hat seine eigenen Daten, aber wie teilst du Daten zwischen verschiedenen Nutzern?
-* **Keine sensiblen Operationen**: Passwort-Hashing, Zahlungsabwicklung oder API-Keys sollten niemals im Browser liegen
-* **Keine Authentifizierung**: Wer ist der Nutzer wirklich? Der Browser kann das nicht zuverlässig prüfen
+Man könnte versuchen, alles im Browser des Nutzers ablaufen zu lassen. Doch ein Programm, das ausschließlich dort läuft, stößt schnell an Grenzen:
+
+* **Keine dauerhafte, zentrale Speicherung**: Was der Browser speichert, liegt nur auf dem einen Gerät eines einzelnen Nutzers - und kann jederzeit verloren gehen.
+* **Kein Teilen zwischen Nutzern**: Wie sollen zwei Nutzer dieselben Daten sehen (Chat-Nachrichten, Bestellungen, Kommentare), wenn jeder nur seine eigene Kopie im Browser hätte?
+* **Keine vertrauenswürdige Logik**: Alles, was im Browser läuft, kann der Nutzer einsehen und verändern. Passwort-Prüfung, Zahlungsabwicklung oder geheime Schlüssel dürfen dort niemals liegen.
+* **Keine verlässliche Identität**: Wer ist der Nutzer wirklich? Der Browser allein kann das nicht garantieren.
 
 Genau hier kommt das Backend ins Spiel - ein Server, der zentral Daten verwaltet, Geschäftslogik ausführt und als Single Source of Truth fungiert.
 
