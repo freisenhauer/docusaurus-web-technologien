@@ -8,51 +8,26 @@ import LiveHtml from "@site/src/components/LiveCode/LiveHtml";
 
 ## 1. Was ist HTML?
 
-* **Bisher**: Du kennst die Grundlagen des Webs, JavaScript als Sprache und das Backend, das Daten bereitstellt
-* Jetzt wenden wir uns dem zu, was der Nutzer tatsächlich sieht - und schauen uns an, **was** der Browser vom Server empfängt und darstellt: **HTML-Dokumente**
-* Eine Webseite besteht aus **Inhalten** (Text, Bilder, Videos, Links, etc.), die in einer bestimmten **Struktur** angeordnet sind
-* Damit Browser diese Inhalte korrekt verstehen und darstellen können, braucht es eine **Auszeichnungssprache**: **HTML** (HyperText Markup Language)
+Bisher hast du gesehen, wie ein Server Anfragen beantwortet. Jetzt geht es um das, was der Browser von ihm bekommt und anzeigt: **HTML-Dokumente**.
 
-### HTML ist keine Programmiersprache
+**HTML** (HyperText Markup Language) ist eine **Auszeichnungssprache** und keine Programmiersprache. Es gibt keine Variablen, Bedingungen oder Schleifen. Du zeichnest Inhalte aus, sagst also, was ein Stück Text **ist**. Tim Berners-Lee entwickelte HTML Anfang der 1990er-Jahre am CERN, um Forschungsergebnisse zu teilen und zu verknüpfen. Daraus entstand das World Wide Web.
 
-:::danger
-HTML ist keine Programmiersprache
-:::
+Mit HTML beschreibst du **Inhalt** (Texte, Bilder, Links), **Struktur** (etwa eine Liste oder ein Formular), **Verknüpfung** zwischen Seiten (das „HyperText“ im Namen) und **Bedeutung** (etwa Hauptüberschrift oder Navigation). Wie die Inhalte aussehen, regelt CSS (→ Kapitel 5.2), das Verhalten bei Klicks und Eingaben JavaScript (→ Kapitel 5.3).
 
-* **HyperText Markup Language**: HTML steht für HyperText Markup Language.
-* **Auszeichnungssprache**: Es ist **keine** Programmiersprache, sondern eine **Auszeichnungssprache**.
-* HTML ist übrigens keine Programmiersprache.
-* Wenn ihr nur HTML könnt, könnt ihr nicht programmieren."
-* HTML ist eine Auszeichnungssprache (nur, falls es noch nicht klar war).
+## 2. Elemente, Tags und Attribute
 
-![HTML ist keine Programmiersprache MEME](/img/3-Sprachen%20und%20Methoden%20des%20Internets/html-is-not-a-programming-language.png)
+Ein HTML-Dokument ist eine Textdatei mit der Endung `.html`. Darin markierst du Inhalte mit **Tags**. Ein **Start-Tag** öffnet ein **Element**, ein **End-Tag** mit Schrägstrich schließt es. **Attribute** im Start-Tag ergänzen Informationen als Paar aus Name und Wert:
 
-* **Tim Berners-Lee, 1992**: HTML wurde von **Tim Berners-Lee** entwickelt und **1992 veröffentlicht**
-    * **Forschungsergebnisse teilen**: Es wurde entwickelt, um **Forschungsergebnisse** auf elektronischem Wege zu teilen und zu verknüpfen
-    * **Grundlage des WWW**: Tatsächlich war es die **Grundlage des World Wide Web**
-* Mit HTML beschreibt man
-    * **Welche Inhalte** auf einer Seite zu sehen sind (Überschriften, Abschätze, Bilder, Links, Texte, usw.)
-    * Wie diese **Inhalte logische strukturiert** sind (zB. eine Liste mit Punkten, ein Formular mit Eingabefeldern und einem Absende-Button, usw.)
-    * Wie die **Inhalte miteinander verknüpft** sind (zB. ein Link von einer Seite zu einer anderen Seite)
-    * **Welche Bedeutung** die Inhalte haben (zB. Überschriften auf verschiedenen Ebenen, Absätze, Hervorhebungen, usw.)
-* Mit HTML beschreibt man **nicht**
-    * Wie die Inhalte aussehen (also Farben, Schriftarten, Abstände, usw.)
-    * Wie die Inhalte sich verhalten (also Animationen, Interaktionen, usw.)
-
-## 2. Wie funktioniert HTML?
-
-* **Textdateien (.html/.htm)**: HTML-Dokumente sind **Textdateien**, die mit der Endung `.html` oder `.htm` gespeichert werden
-* **Baumstruktur**: HTML-Dokumente beschreiben eine **Baumstruktur**
-* **Elemente verschachtelt**: Diese Baumstruktur besteht aus **Elementen**, die ineinander und nebeneinander verschachtelt sein können
-* **Tags (Markierungen)**: Jedes Element wird durch **Tags** (Markierungen) definiert
-    * Ein **Start-Tag** markiert den Anfang eines Elements (zB. `<p>` für einen Absatz)
-    * Ein **End-Tag** markiert das Ende eines Elements (zB. `</p>` für das Ende eines Absatzes)
-    * Zwischen den Tags befindet sich der **Inhalt** des Elements (zB. der Text eines Absatzes)
-    * Einige Elemente haben keinen End-Tag und werden als **selbstschließende Tags** bezeichnet (zB. `<img />` für ein Bild)
-* Ein HTML-Element besteht aus einem **Start-Tag**, einem **Inhalt** und einem **End-Tag**
-* Browser lesen diese Struktur ein und bauen daraus ein **Dokumentenmodell** (**DOM** - Document Object Model) auf
-
+```html
+<a href="https://example.com">Zur Beispielseite</a>
+<!-- Start-Tag mit Attribut href, Inhalt, End-Tag -->
 ```
+
+Häufige Attribute sind `href` (Linkziel), `src` (Bildquelle), `id` (eindeutiger Name) und `class` (Gruppenname, etwa für CSS). Elemente ohne Inhalt wie `<img>`, `<input>` oder `<meta>` haben kein End-Tag. Sie heißen **leere Elemente** (englisch *void elements*).
+
+Elemente lassen sich **verschachteln**, ein Absatz kann etwa einen Link enthalten. So entsteht ein **Baum**. Der Browser baut daraus das **DOM** (Document Object Model), seine interne Darstellung dieses Baums. Daraus zeichnet er die Seite, und über das DOM kann JavaScript sie verändern (→ Kapitel 5.3).
+
+```text
 html
 ├── head
 │   ├── meta
@@ -64,18 +39,22 @@ html
         └── a
 ```
 
-* Das **DOM** wird vom Browser **gerendert** - daraus entsteht die sichtbare Webseite
+Ob ein Element eine eigene Zeile beginnt (**Block-Element**) oder im Text mitfließt (**Inline-Element**), ist eine Frage der Darstellung (→ Kapitel 5.2).
 
-## 3. Ein Beispiel HTML Dokument
-
-:::info Live Beispiel
-Das folgende Beispiel sowie viele andere Beispiele auf dieser Seite können interaktiv im Browser ausprobiert werden.
-Bearbeite dazu einfach das folgende HTML und beobachte die Änderungen in der Vorschau.
+:::tip Zum Nachschlagen
+* [MDN: Basic HTML syntax](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax)
+* [MDN: Void element](https://developer.mozilla.org/en-US/docs/Glossary/Void_element)
+* [MDN: Globale Attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes)
+* [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
 :::
+
+## 3. Ein Beispiel-HTML-Dokument
+
+Das folgende Dokument entspricht dem Baum von oben. Wie alle Beispiele auf dieser Seite kannst du es direkt bearbeiten.
 
 <LiveHtml initialHtml={`
 <!DOCTYPE html>
-<html>
+<html lang="de">
   <head>
     <meta charset="UTF-8">
     <title>Meine erste Webseite</title>
@@ -88,410 +67,255 @@ Bearbeite dazu einfach das folgende HTML und beobachte die Änderungen in der Vo
 </html>
 `} />
 
-* `<!DOCTYPE html>`: Deklariert das Dokument als HTML5
-* `<html>`: Das Wurzelelement des HTML-Dokuments
-    * `<head>`: Enthält Metadaten über das Dokument (zB. Titel, Zeichensatz, usw.)
-        * `<meta charset="UTF-8">`: Definiert den Zeichensatz des Dokuments
-        * `<title>`: Definiert den Titel der Webseite, der im Browser-Tab angezeigt wird
-    * `<body>`: Enthält den sichtbaren Inhalt der Webseite
-        *  `<h1>`: Definiert eine Überschrift der höchsten Ebene
-        * `<p>`: Definiert einen Absatz
-        * `<a href="https://www.example.com">`: Definiert einen Hyperlink zu einer anderen Webseite
+* **`<!DOCTYPE html>`**: sagt dem Browser, dass es sich um modernes HTML handelt
+* **`<html>`**: das Wurzelelement. `lang` nennt die Sprache, damit etwa ein Screenreader richtig ausspricht.
+* **`<head>`**: Informationen **über** das Dokument, die nicht auf der Seite erscheinen (→ Abschnitt 6)
+* **`<body>`**: der sichtbare Inhalt
 
-## 4. Strukturierung von Webseiten (Tags, Elemente, Attribute)
+## 4. Das passende Element wählen
 
-### Verschachtelung von Elementen (Nesting)
+HTML kennt über hundert Elemente, die du nicht auswendig kennen musst. Stell dir bei jedem Inhalt lieber die Frage: **Welches Element drückt aus, was dieser Inhalt ist?** Das Aussehen spielt dabei keine Rolle, das regelt CSS.
 
-* Elemente können andere Elemente **enthalten** (**Verschachtelung** / **Nesting**)
-* HTML ist also **hierarchisch**, es bildet sich ein **Baum** (DOM)
+* **Überschriften** (`<h1>` bis `<h6>`): bilden die **Gliederung** wie ein Inhaltsverzeichnis. Meist gibt es eine `<h1>`, darunter `<h2>`, `<h3>` und so weiter, ohne Ebenen zu überspringen.
+* **Absätze** (`<p>`): Fließtext
+* **Links** (`<a>` mit `href`): verbinden Seiten, können aber auch auf eine Stelle derselben Seite zeigen oder eine E-Mail öffnen
+* **Listen** (`<ul>` ungeordnet, `<ol>` nummeriert, Einträge `<li>`): für gleichartige Punkte, auch für Navigationsmenüs
+* **Bilder** (`<img>` mit `src` und `alt`): Der **Alternativtext** in `alt` beschreibt das Bild. Ein Screenreader liest ihn vor, und er erscheint, wenn das Bild nicht lädt. Dekorative Bilder bekommen `alt=""`.
+* **Tabellen** (`<table>`): nur für **tabellarische Daten** in Zeilen und Spalten, nicht für das Seitenlayout
+* **`<div>` und `<span>`**: Container **ohne eigene Bedeutung**, wenn kein passenderes Element existiert, etwa zum Gruppieren für das Layout
 
-<LiveHtml initialHtml={`
-<p>Das ist ein <strong>wichtiger</strong> Satz.</p>
+<LiveHtml previewHeight={450} initialHtml={`
+<h1>Mein Lernplan</h1>
+<p>Nachschlagen kannst du alles bei <a href="https://developer.mozilla.org">MDN</a>.</p>
+
+<h2>Themen in dieser Reihenfolge</h2>
+<ol>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ol>
+
+<h2>Lerngruppe</h2>
+<table>
+  <tr><th>Name</th><th>Alter</th></tr>
+  <tr><td>Max</td><td>25</td></tr>
+  <tr><td>Anna</td><td>30</td></tr>
+</table>
+
+<h2>Motivation</h2>
+<img src="/img/3-Sprachen%20und%20Methoden%20des%20Internets/example-image.png"
+     alt="Kätzchen steht auf den Hinterbeinen, darüber der Text: Me when the teacher uses me as a bad example" />
 `} />
 
-### Block- vs. Inline-Elemente
+**Zum Experimentieren:**
 
-* **Block-Elemente**: Nehmen die volle Breite ihres Containers ein und beginnen auf einer neuen Zeile (zB. `<div>`, `<p>`, `<h1>`, `<ul>`, usw.)
-    * `<div>` (Content Division Element) ist ein generisches Container-Element, das verwendet wird, um andere Elemente zu gruppieren
-* **Inline-Elemente**: Nehmen nur so viel Platz ein, wie sie benötigen, und fließen innerhalb des Textes (zB. `<span>`, `<a>`, `<strong>`, usw.)
-* Der Unterschied zwischen diesen beiden Arten von Elementen liegt in der Art und Weise, wie sich die Elemente in die Dokumentstruktur einordnen
-    * HTML ist zwar nicht für die Darstellung von Inhalten zuständig
-    * HTML legt keine Pixel, Farben, Abstände etc. fest.
-    * Trotzdem unterscheidet HTML Elemente grob danach, wie sie in den Fluss des Dokuments eingebettet werden.
+* Mach aus der `<ol>` eine `<ul>`. Aus Nummern werden Punkte, die Reihenfolge zählt nicht mehr.
+* Ändere im `src` des Bildes einen Buchstaben. Statt des Bildes erscheint der Alternativtext.
 
-### Attribute
-
-* **Attribute** liefern zusätzliche Informationen über ein Element
-* Attribute werden im **Start-Tag** eines Elements definiert
-* Ein Attribut besteht aus einem **Namen** und einem **Wert**, die durch ein Gleichheitszeichen (`=`) getrennt sind
-* Der **Attributwert** wird in Anführungszeichen (`"`) gesetzt
-* Beispiele
-    * **`id`**: Eindeutiger Bezeichner für ein Element innerhalb des Dokuments; kann für Javascript und CSS-Styling verwendet werden
-    * **`class`**: Weist einem Element eine oder mehrere Klassen zu, die für CSS-Styling werden können
-    * **`href`**: Definiert die Ziel-URL eines Hyperlinks (wird im `<a>`-Element verwendet)
-    * **`src`**: Definiert die Quelle eines eingebetteten Mediums (zB. Bild, Video, Audio; wird im `<img>`, `<video>`, `<audio>`-Element verwendet)
-
-## 5. Wichtige HTML-Elemente und Kombinationen
-
-* Einige der folgenden Elemente sind **semantische Elemente**, die nicht nur Struktur, sondern auch **Bedeutung** ausdrücken (mehr dazu in Abschnitt 7)
-
-### Überschriften
-* Wichtige Elemente: `<h1>` bis `<h6>`
-* **Hierarchie**: `<h1>` ist die höchste Überschrift, `<h6>` die tiefste
-* Überschriften helfen, den **Inhalt zu strukturieren** und sind wichtig für die **Barrierefreiheit**
-* **Reihenfolge beachten**: Überschriften in der richtigen Reihenfolge verwenden (zB. `<h1>`, dann `<h2>`, dann `<h3>`, usw.)
-* **Nicht überspringen**: Vermeide es, Überschriften zu überspringen (zB. von `<h1>` direkt zu `<h3>`) um die Darstellung zu steuern
-
-
-<LiveHtml initialHtml={`
-<h1>Das ist die höchste Überschrift</h1>
-<h2>Das ist die zweit höchste Überschrift</h2>
-<h3>Das ist die dritt höchste Überschrift</h3>
-`} />
-
-### Absätze
-
-* **`<p>`**: Definiert einen Absatz
-* Definieren **Textabschnitte**
-* Browser fügen **automatisch Abstände** vor und nach Absätzen ein
-
-<LiveHtml initialHtml={`
-<p>Das ist der erste Absatz.</p>
-<p>Das ist der zweite Absatz.</p>
-<p>Das ist der dritte Absatz.</p>
-`} />
-
-### Links und Navigation
-
-* Wichtige Elemente: **`<a>`**, **`<nav>`**
-* **Navigationselemente** helfen Benutzern, sich auf der Webseite zurechtzufinden
-* **Früher**: `<div>`-Elemente für Navigationen verwendet, das ist für **Screenreader und Suchmaschinen nicht erkennbar**
-* **`<nav>`-Element**: Wird verwendet, um einen **Navigationsbereich** zu definieren
-* **Listen in Navigation**: Innerhalb des `<nav>`-Elements werden häufig Listen (`<ul>`, `<ol>`, `<li>`) verwendet, um die Links zu strukturieren
-* **Nur Hauptnavigation**: `<nav>` sollte nicht um alle Links auf der Seite herum verwendet werden, sondern nur um die Hauptnavigation
-
-<LiveHtml initialHtml={`
-<nav>
-  <ul>
-    <li><a href="index.html">Start</a></li>
-    <li><a href="about.html">Über uns</a></li>
-    <li><a href="contact.html">Kontakt</a></li>
-  </ul>
-</nav>
-`} />
-
-##### Sonderfälle
-
-###### Interne Sprungmarken
-
-* **`#`-Symbol**: Mit dem `#`-Symbol können **interne Sprungmarken** innerhalb derselben Seite erstellt werden
-* **Andere Seite**: Indem dem `#`-Symbol eine Datei oder URL vorangestellt wird, kann auch zu einer bestimmten Stelle auf einer anderen Seite verlinkt werden
-
-<LiveHtml initialHtml={`
-<a href="#kapitel2">Weiter zu Kapitel 2</a>
-<h2 id="kapitel2">Kapitel 2</h2>
-`} />
-
-###### Download-Links
-
-* **`download`-Attribut**: Mit dem `download`-Attribut im `<a>`-Element kann ein Link so gestaltet werden, dass die verlinkte Datei **heruntergeladen** wird, anstatt sie im Browser zu öffnen
-
-<LiveHtml initialHtml={`
-<a href="/files/mein-dokument.pdf" download>Dokument herunterladen</a>
-`} />
-
-###### E-Mail/Telefon-Links
-
-* **`mailto:`**: Mit dem `mailto:`-Schema können **E-Mail-Links** erstellt werden
-* **`tel:`**: Mit dem `tel:`-Schema können **Telefon-Links** erstellt werden
-* **Standardprogramm nötig**: Diese Links funktionieren jedoch nur, wenn ein entsprechendes Programm als Standardprogramm hinterlegt ist
-* Für `mailto:` ist das in der Regel ein **E-Mail-Client**
-* `tel:` funktioniert oft auf **Desktop-Geräten nicht** oder öffnet eine VoIP-Anwendung
-
-<LiveHtml initialHtml={`
-    <a href="mailto:info@example.com">E-Mail schreiben</a>
-    <a href="tel:+49123456789">Anrufen</a>
-`} />
-
-### Bilder
-* **`<img>`**: Fügt Bilder in die Webseite ein
-* **`src`-Attribut**: Gibt die **Bild-URL** an (Source)
-* **`alt`-Attribut**: Beschreibt das Bild für **Screenreader** und wird angezeigt, wenn das Bild nicht geladen werden kann (**Alternative Text**)
-
-<LiveHtml initialHtml={`
-            <img src="/img/3-Sprachen%20und%20Methoden%20des%20Internets/example-image.png" alt="Beispielbild" />
-`} />
-
-### Listen
-* Wichtige Elemente: **`<ul>`**, **`<ol>`**, **`<li>`**
-* **`<ul>`**: **Ungeordnete Liste** (Punkte)
-* **`<ol>`**: **Geordnete Liste** (Nummern)
-* **`<li>`**: **Listenelement**
-
-<LiveHtml initialHtml={`
-            <h3>Ungeordnete Liste</h3>
-            <ul>
-                <li>Erstes Element</li>
-                <li>Zweites Element</li>
-                <li>Drittes Element</li>
-            </ul>
-
-            <h3>Geordnete Liste</h3>
-            <ol>
-                <li>Erstes Element</li>
-                <li>Zweites Element</li>
-                <li>Drittes Element</li>
-            </ol>
-`} />
-
-### Tabellen
-* Wichtige Elemente: **`<table>`**, **`<tr>`**, **`<td>`**, **`<th>`**
-* **`<table>`**: Definiert eine **Tabelle**
-* **`<tr>`**: Definiert eine **Tabellenzeile** (Table Row)
-* **`<td>`**: Definiert eine **Tabellenzelle** (Table Data - Datenzelle)
-* **`<th>`**: Definiert eine **Kopfzelle** (Table Header)
-
-<LiveHtml initialHtml={`
-            <table>
-                <tr>
-                    <th>Name</th>
-                    <th>Alter</th>
-                </tr>
-                <tr>
-                    <td>Max</td>
-                    <td>25</td>
-                </tr>
-                <tr>
-                    <td>Anna</td>
-                    <td>30</td>
-                </tr>
-            </table>
-`} />
-
-### Formulare
-
-* Wichtige Elemente: `<form>`, `<input>`, `<textarea>`, `<button>`, `<select>`, `<option>`
-* **Interaktive Elemente**: Formulare sind interaktive Elemente, die Benutzern ermöglichen, Daten einzugeben und an den Server zu senden
-* **`<form>` umschließt alles**: Das `<form>`-Element umschließt alle Formularfelder und definiert die Aktion und Methode für die Datenübertragung
-* Wichtige Attribute:
-    * **`action`**: Die URL, an die die Formulardaten gesendet werden
-    * **`method`**: Die HTTP-Methode für die Datenübertragung (`get` oder `post`)
-    * → Details zu HTTP-Methoden siehe Kapitel 4 (Backend-Entwicklung)
-* Innerhalb des `<form>`-Elements werden verschiedene Eingabeelemente verwendet, um unterschiedliche Arten von Daten zu erfassen
-* `<input type="text">`: Definiert ein Eingabefeld (zB. Textfeld, Passwortfeld, usw.)
-    * Verschiedene `type`-Attribute sind möglich (zB. `text`, `password`, `email`, `checkbox`, `radio`, usw.)
-* `<textarea>`: Definiert ein mehrzeiliges Texteingabefeld
-* `<button type="submit">`: Definiert einen Button
-    * Das `type`-Attribut kann `submit`, `reset` oder `button` sein
-        * `submit` sendet das Formular ab
-        * `reset` setzt das Formular zurück
-        * `button` ist ein allgemeiner Button, an den über JavaScript Funktionen gebunden werden können
-* `<select>`: Definiert eine Dropdown-Liste
-* `<option value="foo">`: Definiert eine Option in einer Dropdown-Liste
-    * Das `value`-Attribut gibt den Wert der Option an, der beim Absenden des Formulars gesendet wird
-    * Der Text zwischen den `<option>`-Tags ist der sichtbare Text der Option
-
-<LiveHtml initialHtml={`
-            <form>
-                <div>
-                    <label for="name">Name:</label>
-                    <input type="text" id="name" name="name" />
-                </div>
-
-                <div>
-                    <label for="message">Nachricht:</label>
-                    <textarea id="message" name="message"></textarea>
-                </div>
-                <button type="submit">Absenden</button>
-            </form>
-`} />
-
-## 6. Der head-Bereich & Metadaten
-
-* **Metadaten & Informationen**: Der `<head>`-Bereich eines HTML-Dokuments enthält Metadaten und andere Informationen
-    * **Nicht sichtbar**: Die Inhalte des `<head>`-Bereichs werden nicht direkt auf der Webseite angezeigt
-    * **Innerhalb `<html>`, außerhalb `<body>`**: Der `<head>`-Bereich befindet sich innerhalb des `<html>`-Elements, aber außerhalb des `<body>`-Elements
-    * Der `<head>`-Bereich enthält **Metadaten** über die Seite:
-        * **Browser-Informationen** (Zeichensatz, Titel)
-        * **Suchmaschinen-Informationen** (Beschreibung, Schlüsselwörter)
-        * **Externe Ressourcen** (CSS-Dateien, JavaScript-Dateien)
-        * **Social Media Tags** (Open Graph für Link-Vorschauen)
-
-### Wichtige Elemente im head-Bereich
-
-* `<meta charset="UTF-8">`: Definiert den Zeichensatz des Dokuments (UTF-8 ist der Standard und wird empfohlen)
-* `<title>`: Definiert den Titel der Webseite, der im Browser-Tab angezeigt wird
-* `<meta name="description" content="Beschreibung der Webseite">`: Definiert eine kurze Beschreibung der Webseite, die von Suchmaschinen verwendet wird
-* `<meta name="keywords" content="Schlüsselwort1, Schlüsselwort2, Schlüsselwort3">`: Definiert Schlüsselwörter für die Webseite (wird von Suchmaschinen verwendet)
-* `<link rel="stylesheet" href="styles.css">`: Verweist auf eine externe CSS-Datei für das Styling der Webseite
-* `<script src="script.js" defer></script>`: Verweist auf eine externe JavaScript-Datei (das `defer`-Attribut sorgt dafür, dass das Skript erst nach dem Laden des HTML-Dokuments ausgeführt wird)
-* `<link rel="icon" href="favicon.ico" type="image/x-icon">`: Definiert das Favicon der Webseite (das kleine Symbol, das im Browser-Tab angezeigt wird)
-* `<meta property="og:title" content="Titel für soziale Medien">`: Open Graph Tag für den Titel, der angezeigt wird, wenn die Seite in sozialen Medien geteilt wird
-* `<meta name="viewport" content="width=device-width, initial-scale=1.0">`: Sorgt dafür, dass die Webseite auf mobilen Geräten korrekt skaliert wird (wichtig für responsives Design)
-
-<LiveHtml initialHtml={`
-<!DOCTYPE html>
-<html>
-    <head>
-      <meta charset="UTF-8">
-      <title>Meine erste Webseite</title>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="icon" href="favicon.ico" type="image/x-icon">
-      <meta property="og:title" content="Meine Webseite">
-      <meta property="og:description" content="Kurze Vorschau-Beschreibung">
-      <meta property="og:image" content="vorschau.png">
-    </head>
-</html>
-`} />
-
-
-## 7. Barrierefreies HTML
-
-### Was ist Barrierefreiheit und warum ist sie wichtig?
-
-* **Accessibility (a11y)**: Barrierefreiheit (Accessibility, kurz a11y) bedeutet, dass Webseiten und Anwendungen so gestaltet sind, dass sie von möglichst vielen Menschen genutzt werden können, unabhängig von ihren Fähigkeiten oder Einschränkungen
-* **Zugang für alle**: Barrierefreiheit ist wichtig, weil sie sicherstellt, dass alle Menschen Zugang zu Informationen und Dienstleistungen im Internet haben
-* **Gesetzlich vorgeschrieben**: Barrierefreiheit ist auch gesetzlich vorgeschrieben (zB. in der EU durch die Web Accessibility Directive)
-* **Nutzen für alle**: Barrierefreiheit verbessert die Benutzerfreundlichkeit für alle Nutzer, nicht nur für Menschen mit Behinderungen
-    * Beispiel: Gute Kontraste, klare Strukturen und einfache Navigation kommen allen Nutzern zugute
-* **Bessere SEO**: Barrierefreiheit kann auch die Suchmaschinenoptimierung (SEO) verbessern, da Suchmaschinen den Inhalt und die Struktur der Webseite besser verstehen können
-* **Kontinuierlicher Prozess**: Barrierefreiheit ist ein kontinuierlicher Prozess und sollte von Anfang an in den Entwicklungsprozess integriert werden
-* **WCAG-Standards**: Es gibt verschiedene Richtlinien und Standards für barrierefreies Webdesign, zB. die Web Content Accessibility Guidelines (WCAG)
-* Barrierefreiheit umfasst verschiedene Aspekte:
-    * **Textalternativen** für Bilder (Alt-Texte)
-    * **Tastatur-Navigation** ohne Maus
-    * **Screenreader-Kompatibilität**
-    * **Farbkontraste** für bessere Lesbarkeit
-    * **Konsistente Navigation**
-    * **Verständliche Sprache**
-* Ein paar dieser Aspekte lassen sich durch einfache Maßnahmen in Form von HTML umsetzen
-* Weitere Aspekte betreffen das Design (CSS) oder die Funktionalität (JavaScript) und werden in späteren Kapiteln behandelt
-* Schließlich lassen sich manche Aspekte nur durch den Inhalt selbst lösen (zB. verständliche Sprache)
-
-### Semantic HTML
-
-* **Semantik = Bedeutung**
-* **Bedeutung des Inhalts**: In HTML bedeutet das: Elemente beschreiben nicht nur die Struktur, sondern die **Bedeutung** des Inhalts
-* Einfaches Beispiel:
-    * `<b>` vs. `<strong>`
-        * **`<b>`**: Macht den Text fett, hat aber keine besondere Bedeutung
-        * **`<strong>`**: Macht den Text fett und signalisiert, dass der Text wichtig ist
-* **Vorteile**:
-    * **Bessere Zugänglichkeit**: Screenreader können die Bedeutung besser interpretieren
-    * **SEO**: Google erkennt besser, welche Inhalte wichtiger sind
-    * **Bessere Wartbarkeit**: Andere Entwickler verstehen die Struktur und Bedeutung besser
-* **Nicht für Optik**: Auch für semantic HTML gilt: HTML ist nicht für die Optik zuständig
-    * Semantic HTML beschreibt die Bedeutung und Struktur des Inhalts
-    * Wie die Inhalte aussehen, wird durch CSS definiert
-
-#### Wichtige semantische HTML-Elemente in HTML5
-
-:::info
-HTML5 ist die 5. Hauptversion von HTML und wurde 2014 veröffentlicht.
-
-Im Folgenden werden einige der wichtigsten semantischen HTML-Elemente vorgestellt, die in HTML5 eingeführt wurden. Die Liste ist nicht vollständig, zeigt aber die Funktionsweise und den Zweck dieser Elemente.
-
-**Tipp**: Du musst nicht alle Elemente auswendig kennen - wichtig ist das Verständnis des Konzepts und der Zweck semantischer Elemente.
+:::tip Zum Nachschlagen
+* [MDN: Alle HTML-Elemente](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements)
+* [MDN: Headings and paragraphs](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs)
+* [MDN: Creating links (Sprungmarken, Downloads, E-Mail-Links)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links)
+* [MDN: Lists](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Lists)
+* [MDN: HTML images (guter Alternativtext)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images)
+* [MDN: HTML table basics](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics)
 :::
 
+## 5. Formulare: Daten an den Server schicken
 
-##### Strukturierende Elemente
+Formulare sind die Stelle, an der HTML auf das Backend trifft. Das Element `<form>` umschließt die Eingabefelder und legt fest, wohin die Daten gehen: **`action`** ist die Ziel-URL, **`method`** die HTTP-Methode, meist `get` oder `post` (→ Kapitel 2).
 
-* `<header>`: Definiert den Kopfbereich einer Seite oder eines Abschnitts (zB. Logo, Navigation, Überschrift)
-* `<nav>`: Definiert einen Navigationsbereich mit Links zu anderen Seiten oder Abschnitten
-* `<main>`: Definiert den Hauptinhalt der Seite (sollte nur einmal pro Seite verwendet werden)
-* `<section>`: Definiert einen thematisch zusammenhängenden Abschnitt (zB. Kapitel, Artikel, usw.)
-* `<article>`: Definiert einen eigenständigen Inhalt (zB. Blog-Post, Nachricht)
-* `<aside>`: Definiert Inhalte, die indirekt mit dem Hauptinhalt verbunden sind (zB. Seitenleiste, Werbung)
-* `<footer>`: Definiert den Fußbereich einer Seite oder eines Abschnitts (zB. Kontaktinformationen, Copyright-Hinweise)
+* **`<input>`** mit dem Attribut **`type`**, etwa `text`, `email`, `password`, `number`, `date` oder `checkbox`. Der Typ sagt, welcher Wert erwartet wird. Smartphones zeigen bei `email` zum Beispiel eine Tastatur mit @-Zeichen.
+* **`<textarea>`** für mehrzeiligen Text, **`<select>`** mit `<option>`-Einträgen für eine Auswahlliste
+* **`<label>`**: die Beschriftung, über `for` mit der `id` des Feldes verbunden. Ein Klick darauf setzt den Cursor ins Feld, ein Screenreader liest sie beim Feld vor.
+* **`<button type="submit">`**: schickt das Formular ab
 
-##### Textbezogene Elemente
+Entscheidend für das Backend ist das Attribut **`name`**. Beim Absenden sammelt der Browser alle Felder als Paare aus `name` und Wert und erzeugt daraus einen **HTTP-Request**. Felder ohne `name` werden nicht mitgeschickt.
 
-* **`<em>`**: Betont Text (meist kursiv dargestellt)
-* **`<strong>`**: Wichtiger Text (meist fett dargestellt)
-* **`<blockquote>`**: Längere Zitate
-* **`<code>`**: Quellcode oder Programmierbeispiele
-* **`<abbr>`**: Abkürzungen (mit `title`-Attribut erklärbar)
-
-#### Beispiele
-
-* Im Folgenden sind zwei Beispiele für eine einfache Webseite dargestellt.
-* Das erste Beispiel verwendet keine semantischen HTML-Elemente, während das zweite Beispiel semantische HTML-Elemente verwendet.
-* Was auf den ersten Blick auffallen sollte ist, dass der Codes des zweiten Beispiels viel klarer und strukturierter wirkt, obwohl das Ergebnis visuell identisch ist.
-
-##### Ohne semantic HTML
-
-    <LiveHtml initialHtml={`
-            <div>
-                <h1>Meine Webseite</h1>
-                <div>
-                    <a href="#home">Home</a>
-                    <a href="#about">Über uns</a>
-                    <a href="#contact">Kontakt</a>
-                </div>
-            </div>
-
-            <div>
-                <div>
-                    <h2>Willkommen!</h2>
-                    <p>Das ist der Hauptinhalt meiner Webseite.</p>
-                </div>
-
-                <div>
-                    <h3>Neuigkeiten</h3>
-                    <p>Hier sind einige Neuigkeiten.</p>
-                </div>
-            </div>
-
-            <div>
-                <p>&copy; 2024 Meine Webseite</p>
-            </div>
+<LiveHtml previewHeight={260} initialHtml={`
+<form action="/kontakt" method="post">
+  <div>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name">
+  </div>
+  <div>
+    <label for="email">E-Mail</label>
+    <input type="email" id="email" name="email">
+  </div>
+  <div>
+    <label for="nachricht">Nachricht</label>
+    <textarea id="nachricht" name="nachricht"></textarea>
+  </div>
+  <button type="submit">Absenden</button>
+</form>
 `} />
 
-##### Mit semantic HTML
+Füllst du das Formular mit „Anna“, „anna@example.com“ und „Hallo“ aus, schickt der Browser diesen Request:
 
-<LiveHtml initialHtml={`
-            <header>
-                <h1>Meine Webseite</h1>
-                <nav>
-                    <a href="#home">Home</a>
-                    <a href="#about">Über uns</a>
-                    <a href="#contact">Kontakt</a>
-                </nav>
-            </header>
+```http
+POST /kontakt HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
 
-            <main>
-                <section>
-                    <h2>Willkommen!</h2>
-                    <p>Das ist der Hauptinhalt meiner Webseite.</p>
-                </section>
+name=Anna&email=anna%40example.com&nachricht=Hallo
+```
 
-                <aside>
-                    <h3>Neuigkeiten</h3>
-                    <p>Hier sind einige Neuigkeiten.</p>
-                </aside>
-            </main>
+Bei `post` stehen die Daten im Body, bei `get` als Query-String in der URL (`/kontakt?name=Anna&...`). Wie Express sie mit `express.urlencoded()` entgegennimmt, kennst du aus Kapitel 4.4.
 
-            <footer>
-                <p>&copy; 2024 Meine Webseite</p>
-            </footer>
+**Zum Experimentieren:**
+
+* Öffne die Entwicklerwerkzeuge, wechsle zum Reiter „Netzwerk“ und schick das Formular ab. Beim Request an `/kontakt` siehst du die Formulardaten. Die Antwort ist eine Fehlerseite, weil hier kein passender Server lauscht.
+* Gib bei E-Mail nur „anna“ ein. Der Browser verweigert das Absenden, weil `type="email"` eine gültige Adresse verlangt. Eingaben gezielt prüfen zeigt Kapitel 5.3.
+
+:::tip Zum Nachschlagen
+* [MDN: Your first form](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Your_first_form)
+* [MDN: Sending form data](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data)
+* [MDN: Das `<input>`-Element mit allen Typen](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input)
+* [MDN: Basic native form controls](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Basic_native_form_controls)
+:::
+
+## 6. Der head: Informationen über das Dokument
+
+Der `<head>` erscheint nicht auf der Seite. Er enthält **Metadaten** für Browser und Suchmaschinen sowie Verweise auf Dateien, die die Seite braucht.
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine erste Webseite</title>
+  <meta name="description" content="Kurze Beschreibung für Suchergebnisse">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+```
+
+* **`charset`**: der Zeichensatz. Mit **UTF-8** erscheinen Umlaute und Sonderzeichen korrekt.
+* **`viewport`**: Ohne diese Angabe tun Mobilbrowser so, als wären sie ein breiter Desktop-Bildschirm, und verkleinern die ganze Seite. `width=device-width` nutzt die echte Gerätebreite. Das ist die Voraussetzung für Responsive Design (→ Kapitel 5.2).
+* **`<title>`**: Titel im Browser-Tab, in Lesezeichen und Suchergebnissen
+* **`description`**: Kurzbeschreibung, die Suchmaschinen oft unter dem Titel zeigen
+* **`<link>`**: bindet externe Ressourcen ein, vor allem **Stylesheets** (→ Kapitel 5.2)
+* **`<script>`**: bindet **JavaScript** ein. Mit `defer` läuft es erst, wenn das HTML vollständig eingelesen ist (→ Kapitel 5.3).
+
+Weitere Metadaten wie Favicon oder Open-Graph-Angaben für Vorschauen in sozialen Netzwerken schlägst du bei Bedarf nach.
+
+:::tip Zum Nachschlagen
+* [MDN: Metadata in HTML (Favicon, Open Graph und mehr)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata)
+* [MDN: Das `<meta>`-Element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta)
+* [MDN: Viewport-Meta-Tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)
+* [MDN: Das `<script>`-Element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)
+:::
+
+## 7. Semantik und Barrierefreiheit
+
+**Semantik** heißt Bedeutung. Semantisches HTML wählt Elemente nach dem, was ein Inhalt ist, wie in Abschnitt 4. Das lohnt sich, weil auch Programme deine Seite lesen:
+
+* **Screenreader** lesen blinden und sehbehinderten Menschen die Seite vor. Sie kündigen „Navigation“ oder „Liste mit drei Einträgen“ an und springen auf Wunsch von Überschrift zu Überschrift. Das geht nur, wenn die Struktur im HTML steckt.
+* **Tastaturbedienung**: Links, Buttons und Formularfelder sind ohne Maus per Tab-Taste erreichbar. Ein `<div>`, das nur wie ein Button aussieht, erreichst du so nicht.
+* **Suchmaschinen** erkennen an Überschriften und Bereichen, worum es geht.
+* **Wartbarkeit**: Andere verstehen die Struktur schneller, und CSS kann Elemente direkt über ihre Bedeutung ansprechen (→ Kapitel 5.2).
+
+Ein kleines Beispiel: `<b>` und `<strong>` erscheinen beide fett. `<b>` hebt aber nur optisch hervor, `<strong>` sagt, dass der Text wichtig ist. Für Betonung gibt es `<em>`.
+
+### Barrierefreiheit
+
+**Barrierefreiheit** (englisch *Accessibility*, kurz **a11y**, weil zwischen a und y elf Buchstaben stehen) bedeutet, dass möglichst alle Menschen eine Seite nutzen können, unabhängig von Einschränkungen beim Sehen, Hören, Bewegen oder Verstehen. Klare Struktur und gute Lesbarkeit helfen dabei allen.
+
+Sie ist auch rechtlich gefordert. Maßgeblicher Standard sind die **WCAG** (Web Content Accessibility Guidelines). Öffentliche Stellen in der EU sind schon länger verpflichtet, seit Juni 2025 in Deutschland über das **BFSG** (Barrierefreiheitsstärkungsgesetz) auch viele Unternehmen, etwa Onlineshops.
+
+Vieles erledigt gutes HTML nebenbei: passende Elemente, eine saubere Überschriftenhierarchie, Alternativtexte, Labels und das `lang`-Attribut. Farbkontraste gehören zum CSS, verständliche Sprache zum Inhalt.
+
+### Landmarken: die Bereiche einer Seite
+
+Für den groben Aufbau gibt es Elemente, die Bereiche benennen. Screenreader bieten sie als **Landmarken** zum Springen an:
+
+* **`<header>`**: Kopfbereich mit Logo, Titel oder Navigation
+* **`<nav>`**: die Hauptnavigation, nicht jede Gruppe von Links
+* **`<main>`**: der Hauptinhalt, einmal pro Seite
+* **`<article>`**: ein eigenständiger Inhalt wie ein Blogbeitrag
+* **`<section>`**: ein thematischer Abschnitt mit eigener Überschrift
+* **`<aside>`**: Ergänzendes neben dem Hauptinhalt, etwa eine Seitenleiste
+* **`<footer>`**: Fußbereich mit Kontakt oder Impressum
+
+Im Beispiel steht dieselbe Seite zweimal, oben nur aus `<div>`-Containern, unten aus semantischen Elementen. In der Vorschau sehen beide gleich aus. Der Unterschied liegt in der Lesbarkeit des Codes und in dem, was Screenreader und Suchmaschinen erkennen.
+
+<LiveHtml previewHeight={520} initialHtml={`
+<!-- Vorher: nur div-Container -->
+<div>
+  <h1>Meine Webseite</h1>
+  <div>
+    <a href="#home">Home</a>
+    <a href="#about">Über uns</a>
+    <a href="#contact">Kontakt</a>
+  </div>
+</div>
+<div>
+  <div>
+    <h2>Willkommen!</h2>
+    <p>Das ist der Hauptinhalt meiner Webseite.</p>
+  </div>
+  <div>
+    <h3>Neuigkeiten</h3>
+    <p>Hier sind einige Neuigkeiten.</p>
+  </div>
+</div>
+<div>
+  <p>&copy; 2024 Meine Webseite</p>
+</div>
+
+<hr>
+
+<!-- Nachher: semantische Elemente -->
+<header>
+  <h1>Meine Webseite</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">Über uns</a>
+    <a href="#contact">Kontakt</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Willkommen!</h2>
+    <p>Das ist der Hauptinhalt meiner Webseite.</p>
+  </section>
+  <aside>
+    <h3>Neuigkeiten</h3>
+    <p>Hier sind einige Neuigkeiten.</p>
+  </aside>
+</main>
+<footer>
+  <p>&copy; 2024 Meine Webseite</p>
+</footer>
 `} />
 
+**Zum Experimentieren:**
+
+* Untersuche in den Entwicklerwerkzeugen ein Element der unteren Hälfte und öffne den Bereich „Barrierefreiheit“ bzw. „Accessibility“. Dort steht die erkannte Rolle, etwa „navigation“ für `<nav>` oder „main“ für `<main>`. Die `<div>`-Container oben haben keine solche Bereichsrolle.
+* Ersetze unten `<section>` durch `<article>`. In der Vorschau ändert sich nichts, die Bedeutung schon.
+
+:::tip Zum Nachschlagen
+* [MDN: Semantics](https://developer.mozilla.org/en-US/docs/Glossary/Semantics)
+* [MDN: HTML, a good basis for accessibility](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML)
+* [MDN: Structuring documents](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents)
+* [MDN: Understanding the WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG)
+* [MDN: Accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree)
+:::
 
 :::info Übung "Persönliche Portfolio Seite"
 
-Um das Füllen einer Webseite mit Inhalten zu üben, bietet es sich an dieser Stelle an, die Übung [Persönliche Portfolio Seite](/uebungen/den-browser-mit-inhalt-füllen/01-persönliche-portfolio-seite) durchzuführen.
+Zum Üben bietet sich jetzt die Übung [Persönliche Portfolio Seite](/uebungen/den-browser-mit-inhalt-füllen/01-persönliche-portfolio-seite) an.
 
 :::
 
-## Zusammenfassung
+## 8. Zusammenfassung
 
-✅ **HTML ist eine Auszeichnungssprache** (keine Programmiersprache!) zur Strukturierung von Webinhalten
+✅ **HTML ist eine Auszeichnungssprache.** Es beschreibt Inhalt, Struktur und Bedeutung, nicht das Aussehen.
 
-✅ **Tags definieren Elemente**, die verschachtelt werden können und eine Baumstruktur (DOM) bilden
+✅ **Tags markieren Elemente**, Attribute ergänzen Informationen. Verschachtelte Elemente bilden einen Baum, das DOM.
 
-✅ **Semantisches HTML** beschreibt die Bedeutung des Inhalts und verbessert Barrierefreiheit und SEO
+✅ **Wähle Elemente nach ihrer Bedeutung**: Überschriften als Gliederung, Listen für Aufzählungen, Bilder mit Alternativtext, Tabellen nur für Daten.
 
-✅ **Der head-Bereich** enthält wichtige Metadaten für Browser, Suchmaschinen und soziale Medien
+✅ **Formulare sind die Brücke zum Backend.** `action`, `method` und `name` bestimmen den HTTP-Request beim Absenden.
 
-✅ **Barrierefreiheit** sollte von Anfang an mitgedacht werden - sie hilft allen Nutzern
+✅ **Der head enthält Metadaten** wie Zeichensatz, Titel und Viewport und bindet CSS und JavaScript ein.
+
+✅ **Semantisches HTML ist die Grundlage für Barrierefreiheit**, von der Screenreader, Tastaturnutzende und Suchmaschinen profitieren.
