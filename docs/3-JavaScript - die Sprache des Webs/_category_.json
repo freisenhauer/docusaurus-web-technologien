@@ -1,0 +1,8 @@
+{
+  "label": "3. JavaScript – die Sprache des Webs",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "description": "JavaScript ist die Programmiersprache des Webs – im Browser wie im Backend. In diesem Kapitel lernst du die Sprache selbst kennen, bevor wir sie serverseitig und im Browser einsetzen."
+  }
+}

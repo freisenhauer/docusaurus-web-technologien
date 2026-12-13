@@ -1,0 +1,592 @@
+---
+sidebar_position: 3
+title: "3. Verhalten einer Webseite im Browser"
+description: "Wie JavaScript im Browser das Verhalten einer Seite steuert: Events, DOM-Manipulation, Formularvalidierung, Zustand und Kommunikation mit dem Server."
+---
+
+import LiveJavascript from "@site/src/components/LiveCode/LiveJavascript";
+import LiveBrowser from "@site/src/components/LiveCode/LiveBrowser";
+
+**HTML** (Hypertext Markup Language) legt fest, was auf einer Seite steht, **CSS** (Cascading Style Sheets), wie es aussieht. Beides ist statisch. Soll ein Klick ein Menü öffnen oder ein Formular auf Fehler hinweisen, braucht die Seite Verhalten. Das liefert **JavaScript im Browser**. Die Sprache kennst du aus Kapitel 3, hier geht es um ihr Zusammenspiel mit der Seite:
+
+* **Events**: auf Nutzer reagieren
+* **DOM-Manipulation**: die Seite über das DOM (Document Object Model) verändern
+* **Formularvalidierung**: Eingaben prüfen und Rückmeldung geben
+* **Zustand speichern**: sich etwas merken
+* **Kommunikation mit dem Server**: Daten nachladen und senden
+
+## 1. Auf Nutzer reagieren mit Events
+
+Eine Seite erfährt nicht von selbst, wann du klickst oder tippst. Der Browser meldet es ihr als **Event**, also als Ereignis, auf das dein Code reagieren kann. Typisch sind `click`, `input` (Eingabefeld geändert), `submit` (Formular abgeschickt) und `keydown` (Taste gedrückt).
+
+### Event-Listener und Event-Objekt
+
+Mit `addEventListener` registrierst du an einem Element einen **Event-Listener**. Du übergibst den Namen des Events und eine Funktion, die der Browser bei jedem Eintreten aufruft. Eine solche übergebene Funktion heißt **Callback** (→ Kapitel 3).
+
+```javascript
+const button = document.querySelector("button"); // erstes <button> der Seite, mehr in Abschnitt 2
+
+button.addEventListener("click", function (event) {
+  console.log("Geklickt wurde:", event.target);
+});
+```
+
+Der Callback bekommt das **Event-Objekt**, das beschreibt, was passiert ist. Besonders wichtig sind:
+
+* **`event.target`**: das Element, auf dem das Event ausgelöst wurde.
+* **`event.preventDefault()`**: verhindert die Standardaktion des Browsers, etwa das Absenden eines Formulars oder das Öffnen eines Links.
+
+Ältere Varianten sind `onclick="..."` direkt im HTML und die Eigenschaft `button.onclick`, die nur einen Handler pro Event erlauben.
+
+### Event Flow mit Capturing und Bubbling
+
+Elemente liegen ineinander, ein Klick auf einen Button trifft also auch die Liste und den `<body>` um ihn herum. Deshalb durchläuft jedes Event den Baum der Elemente in drei Phasen, dem **Event Flow**:
+
+1. **Capturing**: vom Dokument nach unten bis zum Zielelement.
+2. **Target**: am Zielelement selbst.
+3. **Bubbling**: vom Zielelement wieder nach oben bis zum Dokument (englisch *bubble*, Blase).
+
+Listener reagieren standardmäßig beim Bubbling, mit der Option `{ capture: true }` schon auf dem Weg nach unten:
+
+```javascript
+const button = document.querySelector("button");
+
+document.body.addEventListener("click", () => console.log("body, Capturing"), { capture: true });
+button.addEventListener("click", () => console.log("button, Ziel"));
+document.body.addEventListener("click", () => console.log("body, Bubbling"));
+
+// Ein Klick auf den Button gibt aus:
+// body, Capturing
+// button, Ziel
+// body, Bubbling
+```
+
+Mit `event.stopPropagation()` brichst du den Weg ab. Das brauchst du selten.
+
+### Event Delegation
+
+Wegen des Bubblings reicht für viele gleichartige Elemente **ein** Listener am gemeinsamen Elternelement. Über `event.target` erfährst du, welches Kind gemeint war. Dieses Muster heißt **Event Delegation**. Es funktioniert auch für Elemente, die erst später per JavaScript hinzukommen (Beispiel in Abschnitt 2).
+
+:::tip Zum Nachschlagen
+* [MDN: Introduction to events](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events)
+* [MDN: `addEventListener()`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)
+* [MDN: Event bubbling und Delegation](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling)
+* [MDN: Das Event-Objekt](https://developer.mozilla.org/en-US/docs/Web/API/Event)
+* [MDN: Alle Eventtypen](https://developer.mozilla.org/en-US/docs/Web/Events)
+:::
+
+## 2. Die Seite verändern mit DOM-Manipulation
+
+Damit sich nach einem Event etwas ändert, muss JavaScript an die Elemente herankommen. Dafür baut der Browser aus dem HTML einen Baum von Objekten, das **DOM** (Document Object Model). Jedes Element und jeder Text darin ist ein Knoten:
+
+```text
+document
+└── html
+    ├── head
+    │   └── title
+    └── body
+        ├── h1
+        └── ul
+            ├── li
+            └── li
+```
+
+Ändert JavaScript das DOM, aktualisiert der Browser sofort die Anzeige, die HTML-Datei bleibt unverändert. Das nennt man **DOM-Manipulation**. Damit dein Script Elemente findet, bindest du es mit `<script src="app.js" defer>` oder am Ende des `<body>` ein, dann existiert das DOM bereits, wenn es läuft.
+
+### Elemente auswählen
+
+**`querySelector`** liefert das erste, **`querySelectorAll`** alle passenden Elemente. Beide verstehen dieselben Selektoren wie CSS (→ Kapitel 5.2). Ob du über Element, ID, Klasse oder Attribut auswählst, entscheidest du wie im Stylesheet. Das ältere **`getElementById`** findet ein Element direkt über seine ID.
+
+```javascript
+const ueberschrift = document.querySelector("h1");
+const eintraege = document.querySelectorAll("#aufgaben li");
+const pflichtfelder = document.querySelectorAll("input[required]");
+const formular = document.getElementById("neue-aufgabe");
+```
+
+### Inhalte ändern
+
+* **`textContent`** setzt reinen Text. Auch spitze Klammern erscheinen genau so auf der Seite.
+* **`innerHTML`** liest den Wert als HTML. Der Browser erzeugt daraus neue Elemente.
+
+```javascript
+const eingabe = '<img src="x" onerror="alert(\'gehackt\')">';
+
+ausgabe.textContent = eingabe; // zeigt genau diesen Text an
+ausgabe.innerHTML = eingabe;   // erzeugt ein <img>, dessen onerror-Code ausgeführt wird
+```
+
+:::danger Nutzereingaben nie mit innerHTML einfügen
+Fügst du Nutzereingaben per `innerHTML` ein, kann ein Angreifer eigenes JavaScript einschleusen, das dann im Browser anderer Nutzer läuft. Diese Lücke heißt **XSS** (Cross-Site Scripting, → Kapitel 6.4). Für Text daher immer `textContent` verwenden.
+:::
+
+### Elemente erzeugen und entfernen
+
+`document.createElement` erzeugt ein neues Element, `append` hängt es in den Baum, `remove()` entfernt es wieder.
+
+```javascript
+const eintrag = document.createElement("li");
+eintrag.textContent = "Milch kaufen";
+document.querySelector("ul").append(eintrag);
+```
+
+### Aussehen ändern
+
+Hier gibt es mehrere gleichwertige Wege, je nachdem, was du ausdrücken willst:
+
+* **`classList`**: schaltet Klassen an oder aus, die Gestaltung bleibt im CSS. Passt für Zustände wie „erledigt“ oder „aktiv“.
+* **Attribute**: `hidden` blendet aus, `disabled` sperrt, `aria-*` beschreibt Zustände für Screenreader, `data-*` speichert eigene Daten. CSS erreicht alle per Attributselektor.
+* **`element.style`**: setzt einzelne CSS-Eigenschaften, etwa für Werte, die erst zur Laufzeit feststehen, wie die Breite eines Fortschrittsbalkens.
+
+```javascript
+eintrag.classList.toggle("erledigt");
+hinweis.hidden = true;
+menueButton.setAttribute("aria-expanded", "true");
+fortschritt.style.width = prozent + "%";
+```
+
+### Beispiel einer Aufgabenliste
+
+Das Formular legt per `submit` neue Einträge an. Ein einziger Listener an der Liste erledigt und löscht sie per Event Delegation. Das Attribut `data-aktion` verrät, welcher Button gemeint war.
+
+<LiveBrowser
+    initialCss={`
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 28rem;
+}
+
+form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #ccc;
+}
+
+li span {
+    flex: 1;
+}
+
+li.erledigt span {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+    `}
+    initialHtml={`
+<form id="neue-aufgabe">
+    <label for="titel">Neue Aufgabe</label>
+    <input id="titel" required>
+    <button>Hinzufügen</button>
+</form>
+
+<p id="leer-hinweis" hidden>Keine Aufgaben mehr. Zeit für eine Pause!</p>
+
+<ul id="aufgaben">
+    <li>
+        <span>Skript lesen</span>
+        <button data-aktion="erledigt">Erledigt</button>
+        <button data-aktion="loeschen">Löschen</button>
+    </li>
+    <li>
+        <span>Übung abgeben</span>
+        <button data-aktion="erledigt">Erledigt</button>
+        <button data-aktion="loeschen">Löschen</button>
+    </li>
+</ul>
+    `}
+    initialJs={`
+// 1. Elemente auswählen, mit denselben Selektoren wie in CSS
+const formular = document.querySelector("#neue-aufgabe");
+const eingabe = document.querySelector("#neue-aufgabe input");
+const liste = document.querySelector("#aufgaben");
+const leerHinweis = document.querySelector("#leer-hinweis");
+
+function neuerButton(beschriftung, aktion) {
+    const button = document.createElement("button");
+    button.textContent = beschriftung;
+    button.dataset.aktion = aktion; // setzt das Attribut data-aktion
+    return button;
+}
+
+// Hinweis nur zeigen, wenn die Liste leer ist
+function aktualisiereHinweis() {
+    leerHinweis.hidden = liste.children.length > 0;
+}
+
+// 2. Neue Aufgabe anlegen, sobald das Formular abgeschickt wird
+formular.addEventListener("submit", function (event) {
+    event.preventDefault(); // Seite nicht neu laden
+
+    const titel = document.createElement("span");
+    titel.textContent = eingabe.value; // Nutzereingabe nur als Text einfügen
+
+    const eintrag = document.createElement("li");
+    eintrag.append(titel, neuerButton("Erledigt", "erledigt"), neuerButton("Löschen", "loeschen"));
+    liste.append(eintrag);
+
+    eingabe.value = "";
+    aktualisiereHinweis();
+});
+
+// 3. Event Delegation: ein Listener für alle Buttons der Liste,
+//    auch für Einträge, die erst später entstehen
+liste.addEventListener("click", function (event) {
+    const aktion = event.target.dataset.aktion; // fehlt bei Klick auf den Text
+    const eintrag = event.target.closest("li"); // umgebendes Listenelement
+
+    if (aktion === "erledigt") {
+        eintrag.classList.toggle("erledigt");
+    } else if (aktion === "loeschen") {
+        eintrag.remove();
+        aktualisiereHinweis();
+    }
+});
+    `} />
+
+**Zum Experimentieren:**
+
+* Lege neue Aufgaben an und markiere sie als erledigt. Ihre Buttons funktionieren, obwohl nie ein Listener an sie gehängt wurde.
+* Ersetze `eintrag.classList.toggle("erledigt")` durch `eintrag.toggleAttribute("data-erledigt")` und im CSS `li.erledigt span` durch `li[data-erledigt] span`. Das Ergebnis ist gleich, diesmal per Attribut.
+* Ersetze `titel.textContent` durch `titel.innerHTML` und lege die Aufgabe `<b>fett</b>` an. Deine Eingabe wird jetzt als HTML gedeutet. Genau darin liegt die XSS-Gefahr.
+
+:::tip Zum Nachschlagen
+* [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
+* [MDN: `Element`, Methoden und Attribute](https://developer.mozilla.org/en-US/docs/Web/API/Element)
+* [MDN: `Node`, Navigation im Baum](https://developer.mozilla.org/en-US/docs/Web/API/Node)
+* [MDN: `innerHTML` und seine Risiken](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML)
+* [MDN: `classList`](https://developer.mozilla.org/en-US/docs/Web/API/Element/classList)
+* [MDN: Das Attribut `hidden`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden)
+* [MDN: `data`-Attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes)
+* [MDN: `element.style`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style)
+* [MDN: `<script>` und `defer`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)
+:::
+
+## 3. Formulare validieren
+
+Wer ein Formular ausfüllt, will Fehler sofort und verständlich sehen, nicht erst nach dem Umweg über den Server. Vieles prüft schon **HTML** beim Absenden selbst:
+
+* **`required`**: Das Feld darf nicht leer sein.
+* **`type`**: `email`, `url` oder `number` erwarten ein passendes Format.
+* **`pattern`**: Die Eingabe muss zu einem regulären Ausdruck passen.
+
+```html
+<input type="email" name="email" required>
+<input name="plz" pattern="[0-9]{5}" title="Fünfstellige Postleitzahl">
+```
+
+Was HTML nicht ausdrücken kann, etwa zwei übereinstimmende Passwörter, prüfst du im **`submit`-Event**. Bei einem Fehler stoppt `preventDefault()` das Absenden, und eine Meldung sagt, was zu tun ist. „Ungültige Eingabe“ hilft niemandem, „Die beiden Passwörter stimmen nicht überein“ schon.
+
+<LiveBrowser
+    initialCss={`
+body {
+    font-family: system-ui, sans-serif;
+}
+
+form {
+    display: grid;
+    gap: 0.3rem;
+    max-width: 18rem;
+}
+
+button {
+    margin-top: 0.5rem;
+}
+
+[aria-invalid="true"] {
+    border: 2px solid crimson;
+}
+
+#meldung {
+    font-weight: bold;
+}
+    `}
+    initialHtml={`
+<form id="registrierung">
+    <label for="email">E-Mail</label>
+    <input id="email" name="email" type="email" required>
+
+    <label for="passwort">Passwort (mindestens 8 Zeichen)</label>
+    <input id="passwort" name="passwort" type="password" minlength="8" required>
+
+    <label for="wiederholung">Passwort wiederholen</label>
+    <input id="wiederholung" name="wiederholung" type="password" required>
+
+    <p id="meldung"></p>
+    <button>Registrieren</button>
+</form>
+    `}
+    initialJs={`
+const formular = document.querySelector("#registrierung");
+const wiederholung = formular.elements.wiederholung;
+const meldung = document.querySelector("#meldung");
+
+// Läuft erst, wenn die HTML-Prüfung (required, type, minlength) bestanden ist
+formular.addEventListener("submit", function (event) {
+    event.preventDefault(); // In dieser Demo nie wirklich absenden
+
+    if (formular.elements.passwort.value !== wiederholung.value) {
+        wiederholung.setAttribute("aria-invalid", "true");
+        meldung.textContent = "Die beiden Passwörter stimmen nicht überein. Bitte gib das Passwort noch einmal ein.";
+        wiederholung.focus();
+        return;
+    }
+
+    wiederholung.removeAttribute("aria-invalid");
+    meldung.textContent = "Alles korrekt. Jetzt würden die Daten an den Server gehen (→ Abschnitt 5).";
+});
+    `} />
+
+**Zum Experimentieren:**
+
+* Klicke auf „Registrieren“, ohne etwas einzutragen. Der Browser meldet den Fehler selbst, dein `submit`-Listener läuft noch gar nicht.
+* Gib zwei verschiedene Passwörter ein. Jetzt greift die JavaScript-Prüfung, und `aria-invalid` färbt das Feld rot.
+* Entferne beim E-Mail-Feld `type="email"` und `required`. Jetzt geht dort jede Eingabe durch, auch gar keine.
+
+:::danger Verbindlich ist nur der Server
+Wie das letzte Experiment zeigt, kann ein Nutzer alles umgehen, was im Browser läuft. Anfragen kann er auch ganz ohne dein Formular an den Server schicken. Validierung im Client ist darum nur **Komfort**. Verbindlich ist allein die Prüfung auf dem **Server** (→ Kapitel 4 und Kapitel 6).
+:::
+
+:::tip Zum Nachschlagen
+* [MDN: Client-side form validation](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation)
+* [MDN: Constraint validation, alle Attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
+* [MDN: Das `submit`-Event](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event)
+:::
+
+## 4. Zustand speichern
+
+Lädst du die Aufgabenliste aus Abschnitt 2 neu, sind die Einträge weg. Variablen halten nur **Laufzeit-Zustand**, solange die Seite offen ist. Das Protokoll hilft nicht weiter, denn **HTTP** (Hypertext Transfer Protocol) ist zustandslos (→ Kapitel 2). Für alles, was länger halten soll, bietet der Browser **dauerhafte Speicher**.
+
+### Cookies
+
+**Cookies** sind kleine Textwerte, die der Browser **bei jeder Anfrage automatisch** an den Server mitsendet. Meist setzt sie der Server, etwa für die Session-ID nach dem Login (→ Kapitel 2 und Kapitel 4.6). JavaScript kann sie über `document.cookie` lesen, außer sie sind als `HttpOnly` markiert.
+
+### Local Storage und Session Storage
+
+Die **Web Storage API** (Application Programming Interface, also Programmierschnittstelle) bietet zwei Schlüssel-Wert-Speicher, die im Browser bleiben und nicht mitgesendet werden. **`localStorage`** überlebt auch das Schließen des Browsers, **`sessionStorage`** gilt nur, bis der Tab geschlossen wird. Beide speichern nur Strings, Objekte wandelst du vorher in **JSON** (JavaScript Object Notation) um (→ Abschnitt 5).
+
+<LiveJavascript
+    initialCode={`
+// Zähler lesen, erhöhen und wieder speichern
+const bisher = Number(localStorage.getItem("demo-besuche")); // null wird zu 0
+const besuche = bisher + 1;
+localStorage.setItem("demo-besuche", String(besuche));
+console.log("Ausgeführt: " + besuche + "-mal");
+
+// Objekte als JSON-String ablegen und wieder einlesen
+localStorage.setItem("demo-einstellungen", JSON.stringify({ sprache: "de", schrift: "groß" }));
+const einstellungen = JSON.parse(localStorage.getItem("demo-einstellungen"));
+console.log(einstellungen.sprache);
+`} />
+
+**Zum Experimentieren:**
+
+* Führe den Code mehrmals aus, auch nach einem Neuladen der Seite. Der Zähler läuft weiter. Mit `sessionStorage` statt `localStorage` beginnt er neu, sobald du den Tab schließt.
+* In den Entwicklerwerkzeugen (Chrome: „Application“, Firefox: „Storage“) siehst und änderst du die gespeicherten Werte.
+
+### IndexedDB
+
+**IndexedDB** ist eine Datenbank im Browser für viele strukturierte Datensätze. Sie speichert Objekte, durchsucht sie über Indizes und arbeitet asynchron. Typisch sind Apps, die auch offline funktionieren. Ihre Programmierschnittstelle ist aufwendig, viele Projekte nutzen daher eine vereinfachende Bibliothek.
+
+### Welcher Speicher wofür?
+
+| Speicher | Lebensdauer | Größe (ca.) | Wird mitgesendet | Typischer Einsatz |
+|---|---|---|---|---|
+| Variable im Script | bis zum Neuladen | nur Arbeitsspeicher | nein | aktueller Zustand der Oberfläche |
+| Cookie | bis zum Ablaufdatum oder Ende der Browsersitzung | 4 KB pro Cookie | ja, bei jeder Anfrage | Session-ID, Login |
+| `localStorage` | dauerhaft, bis gelöscht | 5 MB pro Website | nein | Einstellungen, Entwürfe |
+| `sessionStorage` | bis der Tab geschlossen wird | 5 MB pro Website | nein | Zwischenstand eines mehrseitigen Formulars |
+| IndexedDB | dauerhaft, bis gelöscht | groß, abhängig vom freien Speicherplatz | nein | Offline-Apps, viele strukturierte Daten |
+
+:::warning Keine Geheimnisse im Browser
+Alles im Browser kann der Nutzer in den Entwicklerwerkzeugen lesen und ändern. Web Storage und IndexedDB liest außerdem jedes Script der Seite, auch eingeschleuster Code bei einer XSS-Lücke. Passwörter oder geheime Schlüssel gehören deshalb nicht dorthin (→ Kapitel 6).
+:::
+
+:::tip Zum Nachschlagen
+* [MDN: Using HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
+* [MDN: Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)
+* [MDN: IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+* [MDN: Speichergrenzen der Browser](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+:::
+
+## 5. Kommunikation mit dem Server
+
+Früher lud jeder Klick eine komplett neue Seite. Heute holt eine Seite Daten im Hintergrund und tauscht nur den Teil aus, der sich ändert.
+
+### AJAX
+
+Dieses Prinzip heißt **AJAX** (Asynchronous JavaScript and XML). JavaScript stellt im Hintergrund eine Anfrage und schreibt das Ergebnis ins DOM. Bekannt wurde das um 2005, als Anwendungen wie Google Maps zeigten, dass sich Webseiten ohne Neuladen wie Desktop-Programme anfühlen können. Technisch lief es damals über `XMLHttpRequest`, heute über das einfachere **`fetch`**. Auch **XML** (Extensible Markup Language) als Datenformat ist dabei weitgehend Geschichte.
+
+### Datenformate
+
+Standard ist heute **JSON**. Es sieht aus wie ein JavaScript-Objekt, ist aber reiner Text und kann keine Funktionen oder Datumsobjekte enthalten. `JSON.stringify` wandelt ein Objekt in Text um, `JSON.parse` wieder zurück:
+
+<LiveJavascript
+    initialCode={`
+const obj = { name: "Alice", age: 30, courses: ["Math", "Science"] };
+
+const jsonString = JSON.stringify(obj);
+console.log(jsonString);
+console.log(typeof jsonString);
+
+const parsedObj = JSON.parse(jsonString);
+console.log(parsedObj.courses[0]);
+console.log(typeof parsedObj);
+`} />
+
+**XML** begegnet dir noch in manchen Unternehmens- und Altsystemen, **YAML** (YAML Ain't Markup Language) vor allem in Konfigurationsdateien.
+
+### Anfragen mit fetch
+
+`fetch` schickt eine HTTP-Anfrage und liefert ein Promise, das du mit `await` abwartest (→ Kapitel 3). Dabei gibt es zwei Arten von Fehlern:
+
+* **Netzwerkfehler**: Der Server ist nicht erreichbar oder die Verbindung bricht ab. `fetch` wirft einen Fehler, den du mit `catch` abfängst.
+* **HTTP-Fehlerstatus** wie `404` oder `500`: Der Server hat geantwortet, für `fetch` ist das ein Erfolg. Ob alles in Ordnung ist, prüfst du selbst mit **`response.ok`**.
+
+<LiveJavascript
+    initialCode={`
+try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+
+    // fetch wirft bei 404 oder 500 nicht, also selbst prüfen
+    if (!response.ok) {
+        throw new Error("HTTP-Fehler, Status " + response.status);
+    }
+
+    const post = await response.json(); // auch das Auslesen ist asynchron
+    console.log(post.title);
+} catch (error) {
+    // Netzwerkfehler und der eigene throw landen hier
+    console.error("Laden fehlgeschlagen:", error.message);
+}
+`} />
+
+**Zum Experimentieren:**
+
+* Ändere `posts/1` in `posts/999`. Der Server antwortet mit `404`, erst deine Prüfung macht daraus einen Fehler.
+* Ändere die Domain in `jsonplaceholder.invalid`. Jetzt kommt gar keine Antwort, und `fetch` wirft einen Netzwerkfehler.
+
+Zum Senden gibst du Methode, Header und Inhalt an. Die Gegenseite auf dem Server kennst du aus Kapitel 4.
+
+```javascript
+const response = await fetch("/api/aufgaben", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ titel: "Skript lesen" }),
+});
+```
+
+### Lade-, Fehler- und Leerzustände
+
+Eine Anfrage dauert und kann scheitern. Eine gute Oberfläche zeigt das:
+
+* **Laden**: sichtbar machen, dass etwas passiert, und den Button sperren, damit niemand doppelt abschickt.
+* **Fehler**: eine verständliche Meldung und die Möglichkeit, es erneut zu versuchen. Technische Details gehören in die Konsole.
+* **Leer**: „Keine Daten vorhanden“ ist ein eigener Zustand. Eine leere Liste ohne Hinweis wirkt kaputt.
+
+<LiveBrowser
+    initialCss={`
+body {
+    font-family: system-ui, sans-serif;
+}
+
+#meldung {
+    font-style: italic;
+}
+    `}
+    initialHtml={`
+<form>
+    <label for="postId">Beitrag Nr.</label>
+    <input id="postId" name="postId" type="number" min="1" value="1" required>
+    <button>Kommentare laden</button>
+</form>
+
+<p id="meldung"></p>
+<ul id="kommentare"></ul>
+    `}
+    initialJs={`
+const formular = document.querySelector("form");
+const button = document.querySelector("form button");
+const meldung = document.querySelector("#meldung");
+const liste = document.querySelector("#kommentare");
+
+formular.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    // Ladezustand
+    meldung.textContent = "Lade Kommentare …";
+    liste.replaceChildren(); // alte Einträge entfernen
+    button.disabled = true;
+
+    try {
+        const response = await fetch("https://jsonplaceholder.typicode.com/comments?postId=" + formular.elements.postId.value);
+        if (!response.ok) {
+            throw new Error("HTTP-Fehler, Status " + response.status);
+        }
+        const kommentare = await response.json();
+
+        // Leerzustand
+        if (kommentare.length === 0) {
+            meldung.textContent = "Zu diesem Beitrag gibt es noch keine Kommentare.";
+            return;
+        }
+
+        // Erfolg: Daten ins DOM schreiben
+        for (const kommentar of kommentare) {
+            const eintrag = document.createElement("li");
+            eintrag.textContent = kommentar.name;
+            liste.append(eintrag);
+        }
+        meldung.textContent = kommentare.length + " Kommentare geladen.";
+    } catch (error) {
+        // Fehlerzustand: Details in die Konsole, verständliche Meldung auf die Seite
+        console.error(error);
+        meldung.textContent = "Die Kommentare konnten nicht geladen werden. Bitte versuche es noch einmal.";
+    } finally {
+        button.disabled = false;
+    }
+});
+    `} />
+
+**Zum Experimentieren:**
+
+* Lade die Kommentare zu Beitrag `999`. Die Anfrage klappt, die Liste ist aber leer.
+* Ändere im Code `comments` in `kommentare`. Der Server antwortet mit `404`, du siehst den Fehlerzustand.
+* Schalte in den Entwicklerwerkzeugen im Bereich „Network“ auf „Offline“. Jetzt ist es ein Netzwerkfehler, die Meldung bleibt dieselbe.
+
+:::tip Zum Nachschlagen
+* [MDN: AJAX](https://developer.mozilla.org/en-US/docs/Glossary/AJAX)
+* [MDN: Making network requests](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Network_requests)
+* [MDN: Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
+* [MDN: Working with JSON](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON)
+* [MDN: `XMLHttpRequest`](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest)
+:::
+
+## 6. Zusammenfassung
+
+✅ **Events verbinden Nutzer und Code**: `addEventListener` registriert einen Callback. Das Event-Objekt liefert `target` und `preventDefault()`.
+
+✅ **Events durchlaufen den Baum**: erst nach unten (Capturing), dann nach oben (Bubbling). Darauf beruht Event Delegation.
+
+✅ **Das DOM ist die Seite als veränderbarer Baum**: auswählen per CSS-Selektor, erzeugen mit `createElement`, Aussehen ändern über Klassen, Attribute oder `element.style`.
+
+✅ **`textContent` für Text, nie `innerHTML` mit Nutzereingaben**: Sonst entsteht eine XSS-Lücke.
+
+✅ **Clientvalidierung ist Komfort, Servervalidierung ist Pflicht**: Der Browser gibt schnelle, verständliche Rückmeldung, schützt aber nichts.
+
+✅ **Jeder Zustand braucht den passenden Speicher**: Variablen, Cookies, Web Storage oder IndexedDB. Geheimnisse gehören in keinen davon.
+
+✅ **`fetch` lädt Daten ohne Seitenwechsel**: HTTP-Fehler erkennst du nur an `response.ok`. Lade-, Fehler- und Leerzustände gehören sichtbar in die Oberfläche.
+
+Frameworks wie React, Angular oder Vue.js nehmen dir in der Praxis viel davon ab. Sie bauen aber auf genau diesen Konzepten auf.

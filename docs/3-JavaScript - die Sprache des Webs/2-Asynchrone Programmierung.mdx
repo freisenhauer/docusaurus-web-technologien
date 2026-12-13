@@ -1,0 +1,188 @@
+---
+sidebar_position: 2
+title: "2. Asynchrone Programmierung"
+description: "Wie JavaScript trotz Single-Thread nicht blockiert: Event Loop, Callbacks, Promises und async/await."
+---
+
+import LiveJavascript from "@site/src/components/LiveCode/LiveJavascript";
+
+Viele Aufgaben im Web brauchen Zeit: Daten laden, Dateien lesen, auf Timer warten. JavaScript führt Code aber auf nur einem Thread aus. Würde dieser auf eine Antwort warten, stünde im Browser alles still und ein Server könnte keine weiteren Anfragen annehmen. Deshalb arbeitet JavaScript **asynchron**: Eine lange Aufgabe wird jetzt gestartet, das Ergebnis später verarbeitet.
+
+## 1. Das Modell: Call Stack, Web APIs und Event Loop
+
+Asynchroner Code läuft nicht unbedingt in der Reihenfolge, in der er dasteht. Probier es aus: In welcher Reihenfolge erscheinen die vier Ausgaben? Überleg dir erst eine Antwort und führe den Code dann aus.
+
+<LiveJavascript
+    initialCode={`
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Timer fertig!");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("Promise-Microtask");
+});
+
+console.log("Ende");
+`}
+/>
+
+Obwohl der Timer 0 Millisekunden wartet, kommt er zuletzt. Das erklärt ein Modell, das du dir wie eine Küche mit nur einem Koch vorstellen kannst. Er kann immer nur ein Gericht gleichzeitig zubereiten. Muss etwas in den Ofen, stellt er es hinein und kocht sofort weiter, statt davor zu warten. Klingelt der Ofen, hängt ein Zettel an der Pinnwand. Der Koch schaut erst auf die Pinnwand, wenn er mit seinem aktuellen Gericht fertig ist. Eilige Zettel nimmt er dabei vor allen anderen.
+
+In JavaScript heißen diese Teile so:
+
+* **Call Stack** (der Koch): Hier läuft dein Code, immer genau eine Funktion nach der anderen. Was hier läuft, wird nie unterbrochen.
+* **Web APIs** (der Ofen): Browser oder Node.js übernehmen das Warten, etwa auf einen Timer oder eine Antwort aus dem Netz. Währenddessen läuft der Call Stack weiter.
+* **Queues** (die Pinnwand): Ist das Warten vorbei, landet die Funktion, die danach laufen soll, der **Callback**, in einer Warteschlange. Es gibt zwei davon. In die **Microtask Queue** kommen die Callbacks von Promises (`then`, `catch`, `finally`), in die **Task Queue** alles andere, etwa `setTimeout` oder ein Klick.
+* **Event Loop** (der Blick auf die Pinnwand): Sobald der Call Stack leer ist, holt der Event Loop den nächsten Callback aus einer Queue und legt ihn auf den Stack. Dabei leert er immer zuerst die Microtask Queue komplett und nimmt erst dann den nächsten Task.
+
+Die Abbildung zeigt diesen Kreislauf. Lies sie entlang der Nummern:
+
+```text
+  ┌────────────────────────────────────────┐
+  │ Call Stack                             │
+  │ führt deinen Code aus, eins nach dem   │
+  │ anderen                                │
+  └───┬────────────────────────────────▲───┘
+      │                                │
+      │ 1. gibt Wartendes              │ 4. Event Loop: Ist der Stack leer,
+      │    ab und macht                │    kommt der nächste Callback dran,
+      │    sofort weiter               │    Microtasks zuerst
+      ▼                                │
+  ┌─────────────────┐  3. fertig  ┌────┴────────────────────────┐
+  │ Web APIs        │────────────▶│ Microtask Queue  (zuerst)   │
+  │ Timer, Netzwerk │  Callback   │ Task Queue       (danach)   │
+  │                 │  einreihen  │                             │
+  └─────────────────┘             └─────────────────────────────┘
+   2. warten, ohne den
+      Stack zu blockieren
+```
+
+Mit diesem Modell lässt sich das Beispiel von oben Zeile für Zeile nachvollziehen:
+
+| Schritt | Code | Was passiert | Ausgabe |
+|---|---|---|---|
+| 1 | `console.log("Start")` | läuft sofort auf dem Call Stack | Start |
+| 2 | `setTimeout(…, 0)` | Der Timer geht an die Web APIs. Nach 0 ms reihen sie den Callback in die Task Queue ein. | |
+| 3 | `Promise.resolve().then(…)` | Das Promise ist schon erfüllt, es gibt nichts zu warten. Der Callback kommt direkt in die Microtask Queue. | |
+| 4 | `console.log("Ende")` | läuft sofort auf dem Call Stack | Ende |
+| 5 | | Der Code ist durch, der Call Stack ist leer. Der Event Loop schaut zuerst in die Microtask Queue. | Promise-Microtask |
+| 6 | | Die Microtask Queue ist leer, jetzt kommt der nächste Task dran. | Timer fertig! |
+
+Daraus folgen zwei Regeln, die du dir merken solltest:
+
+* **Ein Callback läuft frühestens, wenn der Call Stack leer ist.** Die Zeit bei `setTimeout` ist deshalb eine Mindestwartezeit, keine genaue Zeitangabe.
+* **Langer synchroner Code blockiert alles.** Solange der Call Stack beschäftigt ist, kommt kein Callback dran. Im Browser reagiert die Seite dann nicht auf Klicks, im Backend nimmt der Server keine weiteren Anfragen an.
+
+**Zum Experimentieren:**
+
+* Setze die Wartezeit des Timers auf `1000`. Die Reihenfolge bleibt gleich, nur die letzte Ausgabe kommt später.
+* Füge vor `console.log("Ende")` eine Schleife ein, die den Call Stack zwei Sekunden lang beschäftigt: `const bis = Date.now() + 2000; while (Date.now() < bis) {}`. Der Timer hätte längst fertig sein müssen, trotzdem kommt sein Callback erst nach „Ende“ und nach dem Promise dran.
+
+## 2. Callbacks und Callback Hell
+
+Ein **Callback** ist eine Funktion, die du übergibst und die später aufgerufen wird, sobald das Ergebnis da ist. Historisch wurden fast alle asynchronen Abläufe so gebaut. Hängen mehrere Schritte voneinander ab, verschachteln sich die Callbacks und die Fehlerbehandlung verteilt sich über alle Ebenen. Das nennt man **Callback Hell**: Der Code wird schwer lesbar, testbar und änderbar.
+
+```javascript
+loadUser(id, user => {
+  loadPosts(user, posts => {
+    loadComments(posts, comments => {
+      console.log(comments);
+    });
+  });
+});
+```
+
+## 3. Promises
+
+Ein **Promise** ist ein Objekt, das einen zukünftigen Wert repräsentiert, der jetzt, später oder nie verfügbar ist. Solange gewartet wird, kann der Event Loop andere Aufgaben ausführen.
+
+* **`pending`**: Das Ergebnis steht noch aus.
+* **`fulfilled`**: Die Aufgabe wurde erfolgreich abgeschlossen.
+* **`rejected`**: Die Aufgabe ist fehlgeschlagen.
+
+Mit `then`, `catch` und `finally` hängst du Folgeschritte an. `then` gibt selbst wieder ein Promise zurück. So entsteht flaches **Chaining** statt Verschachtelung, und ein einzelnes `catch` am Ende fängt Fehler aus allen vorherigen Schritten.
+
+```javascript
+fetch("https://jsonplaceholder.typicode.com/posts/1")
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+    return response.json();
+  })
+  .then(data => console.log(data))
+  .catch(err => console.error("Fehler:", err))
+  .finally(() => console.log("Fertig"));
+```
+
+## 4. async/await
+
+`async`/`await` (seit ECMAScript 2017, dem Sprachstandard hinter JavaScript) ist eine Syntax, mit der du Promises so schreibst, als wäre der Code synchron.
+
+* **`async`**: Markiert eine Funktion, die immer ein Promise zurückgibt.
+* **`await`**: Pausiert nur diese Funktion bis das Promise erledigt ist, nicht den ganzen Thread.
+* **Fehlerbehandlung**: Ein abgelehntes Promise wird an der `await`-Stelle als Exception geworfen und mit `try`/`catch` gefangen.
+* **`finally`**: Läuft immer, ideal zum Aufräumen, zum Beispiel um einen Lade-Spinner auszublenden.
+
+```javascript
+async function loadPost() {
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+    const data = await response.json();
+    console.log(data);
+  } catch (err) {
+    console.error("Fehler:", err);
+  } finally {
+    console.log("Fertig");
+  }
+}
+void loadPost();
+```
+
+:::info
+`async`/`await` und `then`/`catch` sind zwei Schreibweisen für dasselbe Konzept und lassen sich mischen. In neuem Code ist `async`/`await` meist lesbarer. Ältere Bibliotheken und viele Beispiele im Netz nutzen noch Chaining.
+:::
+
+## 5. Sequenziell oder parallel
+
+Mehrere unabhängige Aufgaben nacheinander abzuwarten ist unnötig langsam. Starte sie stattdessen zusammen und warte gemeinsam auf alle Ergebnisse.
+
+```javascript
+// Langsam: der zweite Request startet erst nach dem ersten
+const post1 = await fetch("https://jsonplaceholder.typicode.com/posts/1").then(r => r.json());
+const post2 = await fetch("https://jsonplaceholder.typicode.com/posts/2").then(r => r.json());
+
+// Schneller: beide Requests laufen gleichzeitig
+try {
+  const [a, b] = await Promise.all([
+    fetch("https://jsonplaceholder.typicode.com/posts/1").then(r => r.json()),
+    fetch("https://jsonplaceholder.typicode.com/posts/2").then(r => r.json())
+  ]);
+  console.log(a, b);
+} catch (err) {
+  console.error("Mindestens ein Request ist fehlgeschlagen:", err);
+}
+```
+
+`Promise.all` wird abgelehnt, sobald ein Promise fehlschlägt. `Promise.allSettled`, `Promise.race` und `Promise.any` decken andere Anforderungen ab, etwa Teilergebnisse oder Timeouts.
+
+:::tip Zum Nachschlagen
+* [MDN: Event Loop](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop)
+* [MDN: Using Promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)
+* [MDN: Promise (inkl. allSettled, race, any)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)
+* [MDN: async function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function)
+:::
+
+## 6. Zusammenfassung
+
+* ✅ **JavaScript läuft single-threaded.** Dank Event Loop blockiert Warten auf Netzwerk, Dateien oder Timer nichts.
+* ✅ **Microtasks (Promises) laufen vor Tasks (`setTimeout`).** Das erklärt die Ausgabereihenfolge.
+* ✅ **Callbacks sind das ursprüngliche Muster.** Verschachtelt führen sie zur Callback Hell.
+* ✅ **Promises** haben die Zustände `pending`, `fulfilled` und `rejected` und lassen sich verketten.
+* ✅ **`async`/`await` mit `try`/`catch`/`finally`** macht asynchronen Code linear lesbar.
+* ✅ **`Promise.all`** spart Zeit, wenn Aufgaben unabhängig voneinander sind.

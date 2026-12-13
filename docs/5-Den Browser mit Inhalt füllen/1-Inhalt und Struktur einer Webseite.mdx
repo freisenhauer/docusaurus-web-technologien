@@ -1,0 +1,321 @@
+---
+sidebar_position: 1
+title: "1. Inhalt und Struktur einer Webseite"
+description: "Grundlagen von HTML: Struktur, Elemente, Tags und semantisches HTML für barrierefreie Webseiten"
+---
+
+import LiveHtml from "@site/src/components/LiveCode/LiveHtml";
+
+## 1. Was ist HTML?
+
+Bisher hast du gesehen, wie ein Server Anfragen beantwortet. Jetzt geht es um das, was der Browser von ihm bekommt und anzeigt: **HTML-Dokumente**.
+
+**HTML** (HyperText Markup Language) ist eine **Auszeichnungssprache** und keine Programmiersprache. Es gibt keine Variablen, Bedingungen oder Schleifen. Du zeichnest Inhalte aus, sagst also, was ein Stück Text **ist**. Tim Berners-Lee entwickelte HTML Anfang der 1990er-Jahre am CERN, um Forschungsergebnisse zu teilen und zu verknüpfen. Daraus entstand das World Wide Web.
+
+Mit HTML beschreibst du **Inhalt** (Texte, Bilder, Links), **Struktur** (etwa eine Liste oder ein Formular), **Verknüpfung** zwischen Seiten (das „HyperText“ im Namen) und **Bedeutung** (etwa Hauptüberschrift oder Navigation). Wie die Inhalte aussehen, regelt CSS (→ Kapitel 5.2), das Verhalten bei Klicks und Eingaben JavaScript (→ Kapitel 5.3).
+
+## 2. Elemente, Tags und Attribute
+
+Ein HTML-Dokument ist eine Textdatei mit der Endung `.html`. Darin markierst du Inhalte mit **Tags**. Ein **Start-Tag** öffnet ein **Element**, ein **End-Tag** mit Schrägstrich schließt es. **Attribute** im Start-Tag ergänzen Informationen als Paar aus Name und Wert:
+
+```html
+<a href="https://example.com">Zur Beispielseite</a>
+<!-- Start-Tag mit Attribut href, Inhalt, End-Tag -->
+```
+
+Häufige Attribute sind `href` (Linkziel), `src` (Bildquelle), `id` (eindeutiger Name) und `class` (Gruppenname, etwa für CSS). Elemente ohne Inhalt wie `<img>`, `<input>` oder `<meta>` haben kein End-Tag. Sie heißen **leere Elemente** (englisch *void elements*).
+
+Elemente lassen sich **verschachteln**, ein Absatz kann etwa einen Link enthalten. So entsteht ein **Baum**. Der Browser baut daraus das **DOM** (Document Object Model), seine interne Darstellung dieses Baums. Daraus zeichnet er die Seite, und über das DOM kann JavaScript sie verändern (→ Kapitel 5.3).
+
+```text
+html
+├── head
+│   ├── meta
+│   └── title
+└── body
+    ├── h1
+    ├── p
+    └── p
+        └── a
+```
+
+Ob ein Element eine eigene Zeile beginnt (**Block-Element**) oder im Text mitfließt (**Inline-Element**), ist eine Frage der Darstellung (→ Kapitel 5.2).
+
+:::tip Zum Nachschlagen
+* [MDN: Basic HTML syntax](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax)
+* [MDN: Void element](https://developer.mozilla.org/en-US/docs/Glossary/Void_element)
+* [MDN: Globale Attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes)
+* [MDN: Introduction to the DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction)
+:::
+
+## 3. Ein Beispiel-HTML-Dokument
+
+Das folgende Dokument entspricht dem Baum von oben. Wie alle Beispiele auf dieser Seite kannst du es direkt bearbeiten.
+
+<LiveHtml initialHtml={`
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Meine erste Webseite</title>
+  </head>
+  <body>
+    <h1>Willkommen auf meiner Webseite!</h1>
+    <p>Das ist mein allererster Absatz in HTML.</p>
+    <p>Hier gibt es auch einen <a href="https://www.example.com">Link</a>.</p>
+  </body>
+</html>
+`} />
+
+* **`<!DOCTYPE html>`**: sagt dem Browser, dass es sich um modernes HTML handelt
+* **`<html>`**: das Wurzelelement. `lang` nennt die Sprache, damit etwa ein Screenreader richtig ausspricht.
+* **`<head>`**: Informationen **über** das Dokument, die nicht auf der Seite erscheinen (→ Abschnitt 6)
+* **`<body>`**: der sichtbare Inhalt
+
+## 4. Das passende Element wählen
+
+HTML kennt über hundert Elemente, die du nicht auswendig kennen musst. Stell dir bei jedem Inhalt lieber die Frage: **Welches Element drückt aus, was dieser Inhalt ist?** Das Aussehen spielt dabei keine Rolle, das regelt CSS.
+
+* **Überschriften** (`<h1>` bis `<h6>`): bilden die **Gliederung** wie ein Inhaltsverzeichnis. Meist gibt es eine `<h1>`, darunter `<h2>`, `<h3>` und so weiter, ohne Ebenen zu überspringen.
+* **Absätze** (`<p>`): Fließtext
+* **Links** (`<a>` mit `href`): verbinden Seiten, können aber auch auf eine Stelle derselben Seite zeigen oder eine E-Mail öffnen
+* **Listen** (`<ul>` ungeordnet, `<ol>` nummeriert, Einträge `<li>`): für gleichartige Punkte, auch für Navigationsmenüs
+* **Bilder** (`<img>` mit `src` und `alt`): Der **Alternativtext** in `alt` beschreibt das Bild. Ein Screenreader liest ihn vor, und er erscheint, wenn das Bild nicht lädt. Dekorative Bilder bekommen `alt=""`.
+* **Tabellen** (`<table>`): nur für **tabellarische Daten** in Zeilen und Spalten, nicht für das Seitenlayout
+* **`<div>` und `<span>`**: Container **ohne eigene Bedeutung**, wenn kein passenderes Element existiert, etwa zum Gruppieren für das Layout
+
+<LiveHtml previewHeight={450} initialHtml={`
+<h1>Mein Lernplan</h1>
+<p>Nachschlagen kannst du alles bei <a href="https://developer.mozilla.org">MDN</a>.</p>
+
+<h2>Themen in dieser Reihenfolge</h2>
+<ol>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ol>
+
+<h2>Lerngruppe</h2>
+<table>
+  <tr><th>Name</th><th>Alter</th></tr>
+  <tr><td>Max</td><td>25</td></tr>
+  <tr><td>Anna</td><td>30</td></tr>
+</table>
+
+<h2>Motivation</h2>
+<img src="/img/3-Sprachen%20und%20Methoden%20des%20Internets/example-image.png"
+     alt="Kätzchen steht auf den Hinterbeinen, darüber der Text: Me when the teacher uses me as a bad example" />
+`} />
+
+**Zum Experimentieren:**
+
+* Mach aus der `<ol>` eine `<ul>`. Aus Nummern werden Punkte, die Reihenfolge zählt nicht mehr.
+* Ändere im `src` des Bildes einen Buchstaben. Statt des Bildes erscheint der Alternativtext.
+
+:::tip Zum Nachschlagen
+* [MDN: Alle HTML-Elemente](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements)
+* [MDN: Headings and paragraphs](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs)
+* [MDN: Creating links (Sprungmarken, Downloads, E-Mail-Links)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links)
+* [MDN: Lists](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Lists)
+* [MDN: HTML images (guter Alternativtext)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images)
+* [MDN: HTML table basics](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics)
+:::
+
+## 5. Formulare: Daten an den Server schicken
+
+Formulare sind die Stelle, an der HTML auf das Backend trifft. Das Element `<form>` umschließt die Eingabefelder und legt fest, wohin die Daten gehen: **`action`** ist die Ziel-URL, **`method`** die HTTP-Methode, meist `get` oder `post` (→ Kapitel 2).
+
+* **`<input>`** mit dem Attribut **`type`**, etwa `text`, `email`, `password`, `number`, `date` oder `checkbox`. Der Typ sagt, welcher Wert erwartet wird. Smartphones zeigen bei `email` zum Beispiel eine Tastatur mit @-Zeichen.
+* **`<textarea>`** für mehrzeiligen Text, **`<select>`** mit `<option>`-Einträgen für eine Auswahlliste
+* **`<label>`**: die Beschriftung, über `for` mit der `id` des Feldes verbunden. Ein Klick darauf setzt den Cursor ins Feld, ein Screenreader liest sie beim Feld vor.
+* **`<button type="submit">`**: schickt das Formular ab
+
+Entscheidend für das Backend ist das Attribut **`name`**. Beim Absenden sammelt der Browser alle Felder als Paare aus `name` und Wert und erzeugt daraus einen **HTTP-Request**. Felder ohne `name` werden nicht mitgeschickt.
+
+<LiveHtml previewHeight={260} initialHtml={`
+<form action="/kontakt" method="post">
+  <div>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name">
+  </div>
+  <div>
+    <label for="email">E-Mail</label>
+    <input type="email" id="email" name="email">
+  </div>
+  <div>
+    <label for="nachricht">Nachricht</label>
+    <textarea id="nachricht" name="nachricht"></textarea>
+  </div>
+  <button type="submit">Absenden</button>
+</form>
+`} />
+
+Füllst du das Formular mit „Anna“, „anna@example.com“ und „Hallo“ aus, schickt der Browser diesen Request:
+
+```http
+POST /kontakt HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+name=Anna&email=anna%40example.com&nachricht=Hallo
+```
+
+Bei `post` stehen die Daten im Body, bei `get` als Query-String in der URL (`/kontakt?name=Anna&...`). Wie Express sie mit `express.urlencoded()` entgegennimmt, kennst du aus Kapitel 4.4.
+
+**Zum Experimentieren:**
+
+* Öffne die Entwicklerwerkzeuge, wechsle zum Reiter „Netzwerk“ und schick das Formular ab. Beim Request an `/kontakt` siehst du die Formulardaten. Die Antwort ist eine Fehlerseite, weil hier kein passender Server lauscht.
+* Gib bei E-Mail nur „anna“ ein. Der Browser verweigert das Absenden, weil `type="email"` eine gültige Adresse verlangt. Eingaben gezielt prüfen zeigt Kapitel 5.3.
+
+:::tip Zum Nachschlagen
+* [MDN: Your first form](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Your_first_form)
+* [MDN: Sending form data](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data)
+* [MDN: Das `<input>`-Element mit allen Typen](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input)
+* [MDN: Basic native form controls](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Basic_native_form_controls)
+:::
+
+## 6. Der head: Informationen über das Dokument
+
+Der `<head>` erscheint nicht auf der Seite. Er enthält **Metadaten** für Browser und Suchmaschinen sowie Verweise auf Dateien, die die Seite braucht.
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine erste Webseite</title>
+  <meta name="description" content="Kurze Beschreibung für Suchergebnisse">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+```
+
+* **`charset`**: der Zeichensatz. Mit **UTF-8** erscheinen Umlaute und Sonderzeichen korrekt.
+* **`viewport`**: Ohne diese Angabe tun Mobilbrowser so, als wären sie ein breiter Desktop-Bildschirm, und verkleinern die ganze Seite. `width=device-width` nutzt die echte Gerätebreite. Das ist die Voraussetzung für Responsive Design (→ Kapitel 5.2).
+* **`<title>`**: Titel im Browser-Tab, in Lesezeichen und Suchergebnissen
+* **`description`**: Kurzbeschreibung, die Suchmaschinen oft unter dem Titel zeigen
+* **`<link>`**: bindet externe Ressourcen ein, vor allem **Stylesheets** (→ Kapitel 5.2)
+* **`<script>`**: bindet **JavaScript** ein. Mit `defer` läuft es erst, wenn das HTML vollständig eingelesen ist (→ Kapitel 5.3).
+
+Weitere Metadaten wie Favicon oder Open-Graph-Angaben für Vorschauen in sozialen Netzwerken schlägst du bei Bedarf nach.
+
+:::tip Zum Nachschlagen
+* [MDN: Metadata in HTML (Favicon, Open Graph und mehr)](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata)
+* [MDN: Das `<meta>`-Element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta)
+* [MDN: Viewport-Meta-Tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport)
+* [MDN: Das `<script>`-Element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)
+:::
+
+## 7. Semantik und Barrierefreiheit
+
+**Semantik** heißt Bedeutung. Semantisches HTML wählt Elemente nach dem, was ein Inhalt ist, wie in Abschnitt 4. Das lohnt sich, weil auch Programme deine Seite lesen:
+
+* **Screenreader** lesen blinden und sehbehinderten Menschen die Seite vor. Sie kündigen „Navigation“ oder „Liste mit drei Einträgen“ an und springen auf Wunsch von Überschrift zu Überschrift. Das geht nur, wenn die Struktur im HTML steckt.
+* **Tastaturbedienung**: Links, Buttons und Formularfelder sind ohne Maus per Tab-Taste erreichbar. Ein `<div>`, das nur wie ein Button aussieht, erreichst du so nicht.
+* **Suchmaschinen** erkennen an Überschriften und Bereichen, worum es geht.
+* **Wartbarkeit**: Andere verstehen die Struktur schneller, und CSS kann Elemente direkt über ihre Bedeutung ansprechen (→ Kapitel 5.2).
+
+Ein kleines Beispiel: `<b>` und `<strong>` erscheinen beide fett. `<b>` hebt aber nur optisch hervor, `<strong>` sagt, dass der Text wichtig ist. Für Betonung gibt es `<em>`.
+
+### Barrierefreiheit
+
+**Barrierefreiheit** (englisch *Accessibility*, kurz **a11y**, weil zwischen a und y elf Buchstaben stehen) bedeutet, dass möglichst alle Menschen eine Seite nutzen können, unabhängig von Einschränkungen beim Sehen, Hören, Bewegen oder Verstehen. Klare Struktur und gute Lesbarkeit helfen dabei allen.
+
+Sie ist auch rechtlich gefordert. Maßgeblicher Standard sind die **WCAG** (Web Content Accessibility Guidelines). Öffentliche Stellen in der EU sind schon länger verpflichtet, seit Juni 2025 in Deutschland über das **BFSG** (Barrierefreiheitsstärkungsgesetz) auch viele Unternehmen, etwa Onlineshops.
+
+Vieles erledigt gutes HTML nebenbei: passende Elemente, eine saubere Überschriftenhierarchie, Alternativtexte, Labels und das `lang`-Attribut. Farbkontraste gehören zum CSS, verständliche Sprache zum Inhalt.
+
+### Landmarken: die Bereiche einer Seite
+
+Für den groben Aufbau gibt es Elemente, die Bereiche benennen. Screenreader bieten sie als **Landmarken** zum Springen an:
+
+* **`<header>`**: Kopfbereich mit Logo, Titel oder Navigation
+* **`<nav>`**: die Hauptnavigation, nicht jede Gruppe von Links
+* **`<main>`**: der Hauptinhalt, einmal pro Seite
+* **`<article>`**: ein eigenständiger Inhalt wie ein Blogbeitrag
+* **`<section>`**: ein thematischer Abschnitt mit eigener Überschrift
+* **`<aside>`**: Ergänzendes neben dem Hauptinhalt, etwa eine Seitenleiste
+* **`<footer>`**: Fußbereich mit Kontakt oder Impressum
+
+Im Beispiel steht dieselbe Seite zweimal, oben nur aus `<div>`-Containern, unten aus semantischen Elementen. In der Vorschau sehen beide gleich aus. Der Unterschied liegt in der Lesbarkeit des Codes und in dem, was Screenreader und Suchmaschinen erkennen.
+
+<LiveHtml previewHeight={520} initialHtml={`
+<!-- Vorher: nur div-Container -->
+<div>
+  <h1>Meine Webseite</h1>
+  <div>
+    <a href="#home">Home</a>
+    <a href="#about">Über uns</a>
+    <a href="#contact">Kontakt</a>
+  </div>
+</div>
+<div>
+  <div>
+    <h2>Willkommen!</h2>
+    <p>Das ist der Hauptinhalt meiner Webseite.</p>
+  </div>
+  <div>
+    <h3>Neuigkeiten</h3>
+    <p>Hier sind einige Neuigkeiten.</p>
+  </div>
+</div>
+<div>
+  <p>&copy; 2024 Meine Webseite</p>
+</div>
+
+<hr>
+
+<!-- Nachher: semantische Elemente -->
+<header>
+  <h1>Meine Webseite</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">Über uns</a>
+    <a href="#contact">Kontakt</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Willkommen!</h2>
+    <p>Das ist der Hauptinhalt meiner Webseite.</p>
+  </section>
+  <aside>
+    <h3>Neuigkeiten</h3>
+    <p>Hier sind einige Neuigkeiten.</p>
+  </aside>
+</main>
+<footer>
+  <p>&copy; 2024 Meine Webseite</p>
+</footer>
+`} />
+
+**Zum Experimentieren:**
+
+* Untersuche in den Entwicklerwerkzeugen ein Element der unteren Hälfte und öffne den Bereich „Barrierefreiheit“ bzw. „Accessibility“. Dort steht die erkannte Rolle, etwa „navigation“ für `<nav>` oder „main“ für `<main>`. Die `<div>`-Container oben haben keine solche Bereichsrolle.
+* Ersetze unten `<section>` durch `<article>`. In der Vorschau ändert sich nichts, die Bedeutung schon.
+
+:::tip Zum Nachschlagen
+* [MDN: Semantics](https://developer.mozilla.org/en-US/docs/Glossary/Semantics)
+* [MDN: HTML, a good basis for accessibility](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML)
+* [MDN: Structuring documents](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents)
+* [MDN: Understanding the WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG)
+* [MDN: Accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree)
+:::
+
+:::info Übung "Persönliche Portfolio Seite"
+
+Zum Üben bietet sich jetzt die Übung [Persönliche Portfolio Seite](/uebungen/den-browser-mit-inhalt-füllen/01-persönliche-portfolio-seite) an.
+
+:::
+
+## 8. Zusammenfassung
+
+✅ **HTML ist eine Auszeichnungssprache.** Es beschreibt Inhalt, Struktur und Bedeutung, nicht das Aussehen.
+
+✅ **Tags markieren Elemente**, Attribute ergänzen Informationen. Verschachtelte Elemente bilden einen Baum, das DOM.
+
+✅ **Wähle Elemente nach ihrer Bedeutung**: Überschriften als Gliederung, Listen für Aufzählungen, Bilder mit Alternativtext, Tabellen nur für Daten.
+
+✅ **Formulare sind die Brücke zum Backend.** `action`, `method` und `name` bestimmen den HTTP-Request beim Absenden.
+
+✅ **Der head enthält Metadaten** wie Zeichensatz, Titel und Viewport und bindet CSS und JavaScript ein.
+
+✅ **Semantisches HTML ist die Grundlage für Barrierefreiheit**, von der Screenreader, Tastaturnutzende und Suchmaschinen profitieren.

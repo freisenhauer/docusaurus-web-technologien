@@ -55,7 +55,7 @@ export default function LiveJavascript({
   const [diags, setDiags] = useState<TSDiagnosticView[]>([]);
   const [tsLoadError, setTsLoadError] = useState<string | null>(null);
 
-  const consoleRef = useRef<{ api: ConsoleLike; collected: string[] } | null>(null);
+  const runIdRef = useRef(0);
   const tsRef = useRef<any | null>(null);
   const serviceRef = useRef<any | null>(null); // ts.LanguageService
   const versionRef = useRef<number>(1);        // Script-Version für LS
@@ -228,9 +228,10 @@ export default function LiveJavascript({
   const prismId = language === "typescript" ? "typescript" : "javascript";
 
   // Console-Isolation
-  const makeScopedConsole = () => {
-    const collected: string[] = [];
-    const push = (...args: any[]) => {
+  const makeScopedConsole = (): ConsoleLike => {
+    const runId = ++runIdRef.current;
+    const push = (...args: unknown[]) => {
+      if (runIdRef.current !== runId) return;
       const line = args
         .map((a) => {
           try {
@@ -240,11 +241,9 @@ export default function LiveJavascript({
           }
         })
         .join(" ");
-      collected.push(line);
+      setLogs((previous) => [...previous, line]);
     };
-    const api: ConsoleLike = { log: push, info: push, warn: push, error: push };
-    consoleRef.current = { api, collected };
-    return consoleRef.current;
+    return { log: push, info: push, warn: push, error: push };
   };
 
   // Transpilierung (Sucrase) – damit die Runtime trotz TS läuft
@@ -262,7 +261,7 @@ export default function LiveJavascript({
       c: ConsoleLike,
       s: typeof setTimeout
     ) => Promise<unknown>;
-    return AsyncFn(scoped.api, setTimeout);
+    return AsyncFn(scoped, setTimeout);
   };
 
   const runCode = async () => {
@@ -282,11 +281,9 @@ export default function LiveJavascript({
       const result = await race;
       const duration = Date.now() - start;
 
-      setLogs(consoleRef.current?.collected ?? []);
       setOutput(`${formatResult(result)}\n\n— Laufzeit: ${duration} ms`);
       onRun?.(result);
     } catch (err: any) {
-      setLogs(consoleRef.current?.collected ?? []);
       setOutput(`Fehler: ${err?.message ?? String(err)}`);
     } finally {
       setIsRunning(false);

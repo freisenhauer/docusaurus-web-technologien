@@ -18,7 +18,7 @@ GET /page2  →  Server weiß nicht, dass der User gerade Seite 1 besucht hat
 * Das ist auch gewollt, denn es vereinfach Themen wie Skalierung, Caching, etc.
 * Aber: Für Themen, wie Login, Warenkorb, Nutzerprofil, usw. **muss** der Server wissen, wer der Nutzer ist (und, was er vorher gemacht hat)
 
-## Möglichkeiten, Zustand zu speichern (Wiederholung)
+## Möglichkeiten, Zustand zu speichern
 
 * Nur, weil HTTP zustandslos ist, heißt das nicht, dass nicht im Client und/oder Server Zustand gespeichert werden kann
 
@@ -26,9 +26,8 @@ GET /page2  →  Server weiß nicht, dass der User gerade Seite 1 besucht hat
 |-------------|--------------|-------------|----------------|------------------|
 | Server-Speicher (Session) | Daten auf dem Server, Client hat nur eine ID | Bis Timeout oder Logout | nein | Login, Warenkorb |
 | Cookies | Kleine Datei im Browser, automatisch mitgesendet | konfigurierbar | ja, außer HttpOnly | Authentifizierung, Tracking |
-| Local Storage | Key-Value-Speicher im Browser | persistent | ja | Einstellungen, Tokens |
-| Session Storage | Key-Value-Speicher im Browser, nur für aktuelle Tab-Session | bis Tab geschlossen | ja | Temporäre Daten |
-| IndexedDB | Clientseitige Datenbank | persistent | ja | Offline Apps, Caching |
+
+* Daneben bietet der Browser weitere Speicher wie **Local Storage**, **Session Storage** und **IndexedDB**. Die schauen wir uns im Frontend-Teil genauer an (→ Kapitel 5.3, „Zustand speichern“). Für dieses Kapitel reicht: Local Storage ist ein einfacher Key-Value-Speicher im Browser, auf den JavaScript zugreifen kann und der auch nach dem Schließen des Browsers erhalten bleibt.
 
 ## Klassisches Login mit Session-Cookies
 
@@ -130,7 +129,7 @@ app.get("/profile", (req, res) => {
 | Merkmal               | Session-Cookies                     | Token-basierte Authentifizierung (JWT) |
 |----------------------|------------------------------------|---------------------------------------|
 | Zustand             | Serverseitig              | Clientseitig      |
-| Speicherung | Cookie | Local Storage / Session Storage |
+| Speicherung | Cookie | Local Storage / Session Storage (→ Kapitel 5.3) |
 | Skalierbarkeit       | Schwieriger (Session-Speicherung)  | Einfacher (zustandslos)               |
 | Sicherheit           | Ziemlich gut mit HttpOnly + HTTPS, anfällig für CSRF (wenn nicht richtig konfiguriert) | Anfällig für XSS (wenn Token im Local Storage gespeichert) |
 | Widerrufbarkeit | Einfach (Session löschen) | Schwieriger (Token bleibt gültig bis Ablauf, sofortiger Widerruf nur durch Denylisting (Zustand)) |

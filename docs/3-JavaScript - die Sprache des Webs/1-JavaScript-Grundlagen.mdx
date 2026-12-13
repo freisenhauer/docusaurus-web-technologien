@@ -1,0 +1,327 @@
+---
+sidebar_position: 1
+title: "1. JavaScript-Grundlagen"
+description: "Die Grundideen der Programmiersprache JavaScript: Variablen, dynamische Typisierung, Kontrollfluss, Funktionen als Werte, Closures, Objekte und Klassen."
+---
+
+import LiveJavascript from "@site/src/components/LiveCode/LiveJavascript";
+
+Bevor wir JavaScript im Backend (→ Kapitel 4) und im Browser (→ Kapitel 5) einsetzen, lernst du hier die Ideen der Sprache kennen, die dir später überall begegnen. Jede Syntaxvariante kannst du bei Bedarf nachschlagen.
+
+## 1. Warum JavaScript?
+
+JavaScript ist die einzige Programmiersprache, die alle Browser direkt aus dem Quelltext ausführen. Soll sich eine Seite nach dem Laden verändern, führt kein Weg an ihr vorbei. Mit **Node.js** läuft JavaScript außerdem auf dem Server (→ Kapitel 4).
+
+Mit **Java** hat JavaScript nichts zu tun. Netscape wählte den Namen 1995, um von der Popularität von Java zu profitieren. Der offizielle Standard heißt **ECMAScript**, die Version **ES6** (ECMAScript 2015) hat die Sprache stark modernisiert. Anders als Java ist JavaScript **dynamisch typisiert** und **prototypenbasiert**.
+
+Alle Beispiele kannst du in den Live-Editoren ändern und ausführen.
+
+:::tip Zum Nachschlagen
+* [MDN: What is JavaScript?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_is_JavaScript)
+* [MDN: JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide)
+:::
+
+## 2. Variablen mit `const` und `let`
+
+Eine Variable gibt einem Wert einen Namen:
+
+* **`const`**: keine Neuzuweisung möglich. Das ist der Standard, weil du beim Lesen sofort siehst, dass sich die Zuordnung nicht ändert.
+* **`let`**: für Werte, die sich ändern, etwa einen Zähler.
+* **`var`**: die ältere Variante vor ES6. Sie gilt in der ganzen Funktion statt nur im Block und ist durch **Hoisting** (Deklarationen werden an den Anfang des Gültigkeitsbereichs gezogen) schon vor ihrer Deklaration als `undefined` nutzbar. Das führt leicht zu Fehlern, deshalb nutzt du `var` nicht mehr.
+
+<LiveJavascript
+    initialCode={`
+const name = "Max";
+let alter = 30;
+alter = 31; // erlaubt, let darf neu zugewiesen werden
+console.log(name, alter);
+
+const hobbys = ["Lesen"];
+hobbys.push("Klettern"); // erlaubt, das Array selbst wird verändert
+console.log(hobbys);
+
+// name = "Moritz";
+`} />
+
+`const` verbietet nur die Neuzuweisung. Ein Array oder Objekt dahinter kannst du trotzdem verändern.
+
+**Zum Experimentieren:**
+
+* Entferne die `//` vor `name = "Moritz"`. Die Konsole meldet einen Fehler.
+* Ersetze bei `alter` das `let` durch `const`.
+
+:::tip Zum Nachschlagen
+* [MDN: `const`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const)
+* [MDN: `let`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let)
+* [MDN: `var`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/var)
+* [MDN: Hoisting](https://developer.mozilla.org/en-US/docs/Glossary/Hoisting)
+:::
+
+## 3. Datentypen und Typ-Coercion
+
+### Dynamische Typisierung
+
+In Java legst du den Typ einer Variablen beim Deklarieren fest. In JavaScript hat nur der Wert einen Typ, dieselbe Variable kann erst eine Zahl und später einen String enthalten. Das nennt man **dynamische Typisierung**. Fehler durch falsche Typen zeigen sich so erst beim Ausführen. Hier setzt TypeScript an (→ Kapitel 4.3).
+
+### Primitive und Objekte
+
+* **Primitive**: einfache, unveränderliche Werte wie Zahlen, Strings, Wahrheitswerte (`true`, `false`) sowie `undefined` („noch kein Wert“) und `null` („bewusst kein Wert“).
+* **Objekte**: zusammengesetzte Werte, also Objekte mit Schlüssel-Wert-Paaren, **Arrays** als Listen und auch Funktionen.
+
+Primitive werden beim Zuweisen kopiert. Bei Objekten zeigen danach beide Variablen auf dasselbe Objekt.
+
+<LiveJavascript
+    initialCode={`
+let wert = 42;
+console.log(typeof wert); // "number"
+wert = "zweiundvierzig";
+console.log(typeof wert); // "string"
+
+const a = [1, 2];
+const b = a; // b zeigt auf dasselbe Array wie a
+b.push(3);
+console.log(a); // [1, 2, 3]
+`} />
+
+### Typ-Coercion
+
+Passen zwei Typen nicht zusammen, wandelt JavaScript einen Wert stillschweigend um. Das heißt **Typ-Coercion**. Zwei Stellen solltest du kennen:
+
+* **`+` mit Zahl und String**: Ist ein Operand ein String, verkettet `+` die Werte als Text, statt zu rechnen.
+* **`==` und `===`**: Der lose Vergleich `==` wandelt die Typen vorher um, der strikte Vergleich `===` nicht. Verwende deshalb `===` und `!==`.
+
+<LiveJavascript
+    initialCode={`
+console.log(5 + 5);    // 10, normale Addition
+console.log(5 + '5');  // "55", die 5 wird zum String
+
+console.log(5 == '5');  // true, '5' wird zur Zahl
+console.log(5 === '5'); // false, die Typen sind verschieden
+
+console.log(0 == false);        // true, false wird zu 0
+console.log(null == undefined); // true, mit === wäre es false
+`} />
+
+Werte aus Formularfeldern sind immer Strings. Wer damit ohne Umwandlung rechnet, erhält schnell `"55"` statt `10`.
+
+**Zum Experimentieren:**
+
+* Probiere `'5' * 2`. Multiplizieren geht nur mit Zahlen, also wird diesmal der String zur Zahl.
+* Probiere `"Summe: " + 2 + 3` und danach `"Summe: " + (2 + 3)`.
+
+Die übrigen Operatoren für Rechnen, Vergleich und Logik (`&&`, `||`, `!`) kennst du aus anderen Sprachen.
+
+:::tip Zum Nachschlagen
+* [MDN: Alle Datentypen](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures)
+* [MDN: Primitive](https://developer.mozilla.org/en-US/docs/Glossary/Primitive)
+* [MDN: Type coercion](https://developer.mozilla.org/en-US/docs/Glossary/Type_coercion)
+* [MDN: Gleichheitsvergleiche](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness)
+* [MDN: Alle Operatoren](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators)
+:::
+
+## 4. Kontrollfluss
+
+Für Entscheidungen gibt es **`if`** mit optionalem `else if` und `else`. Um die Werte eines Arrays nacheinander zu durchlaufen, nimmst du **`for...of`**.
+
+<LiveJavascript
+    initialCode={`
+const noten = [1.3, 2.7, 4.0, 5.0];
+
+for (const note of noten) {
+  if (note <= 4.0) {
+    console.log(note + ": bestanden");
+  } else {
+    console.log(note + ": nicht bestanden");
+  }
+}
+`} />
+
+Weitere Formen sind **`switch`** für viele Fälle eines Werts, die klassische **`for`**-Schleife mit Zähler, **`while`**, **`do...while`** und **`for...in`** für die Schlüssel eines Objekts.
+
+:::tip Zum Nachschlagen
+* [MDN: Kontrollfluss und Fehlerbehandlung](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling)
+* [MDN: Schleifen und Iteration](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)
+:::
+
+## 5. Funktionen
+
+### Deklaration und Arrow-Funktion
+
+Eine Funktion bündelt Code, nimmt Parameter entgegen und gibt mit `return` ein Ergebnis zurück. Verbreitet sind die **Funktionsdeklaration** mit `function` und die kürzere **Arrow-Funktion** mit `=>`. Besteht deren Rumpf aus einem einzigen Ausdruck, entfallen Klammern und `return`.
+
+```javascript
+function add(a, b) {
+  return a + b;
+}
+
+const multiply = (a, b) => a * b;
+
+console.log(add(5, 3));      // 8
+console.log(multiply(5, 3)); // 15
+```
+
+Die Varianten unterscheiden sich in Details wie Hoisting und `this`. Für dieses Skript kannst du beide gleichwertig verwenden.
+
+### Funktionen als Werte und Callbacks
+
+In JavaScript ist eine Funktion ein Wert wie eine Zahl. Du kannst sie in einer Variablen speichern und **an eine andere Funktion übergeben**. Eine übergebene Funktion heißt **Callback**. Die empfangende Funktion entscheidet, wann sie ihn aufruft.
+
+Die Array-Methoden `filter` und `map` übernehmen zum Beispiel die Schleife, du lieferst nur die Logik für ein Element:
+
+<LiveJavascript
+    initialCode={`
+const preise = [12, 45, 7, 99];
+
+function istTeuer(preis) {
+  return preis > 20;
+}
+
+const teure = preise.filter(istTeuer);                // Funktion per Name übergeben
+const beschriftet = preise.map((preis) => preis + " €"); // Arrow-Funktion direkt übergeben
+
+console.log(teure);       // [45, 99]
+console.log(beschriftet); // ["12 €", "45 €", "7 €", "99 €"]
+`} />
+
+`istTeuer` wird ohne Klammern übergeben. Mit Klammern würdest du die Funktion sofort aufrufen und nur ihr Ergebnis weitergeben.
+
+Nach demselben Prinzip reagierst du im Browser auf Klicks (→ Kapitel 5.3) und beantwortest auf dem Server Anfragen (→ Kapitel 4.4). Auch asynchroner Code baut darauf auf (→ Kapitel 3.2).
+
+**Zum Experimentieren:**
+
+* Ändere die Grenze in `istTeuer` auf `10`.
+* Schreibe `preise.filter(istTeuer())`. Jetzt wird `false` übergeben statt der Funktion.
+
+:::tip Zum Nachschlagen
+* [MDN: Funktionen](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions)
+* [MDN: Arrow-Funktionen](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions)
+* [MDN: Callback function](https://developer.mozilla.org/en-US/docs/Glossary/Callback_function)
+* [MDN: Alle Array-Methoden](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array)
+:::
+
+## 6. Scope und Closures
+
+Der **Scope** (Gültigkeitsbereich) legt fest, wo eine Variable sichtbar ist. Variablen mit `let` und `const` gelten nur in ihrem Block `{ }` (**Block-Scope**), Variablen auf oberster Ebene überall (**globaler Scope**). Innerer Code sieht die äußeren Variablen, aber nicht umgekehrt.
+
+Eine Funktion behält diesen Zugriff sogar, wenn die äußere Funktion längst beendet ist. Sie merkt sich die Umgebung, in der sie erzeugt wurde. Das nennt man **Closure**. So kann eine Funktion Zustand behalten, ohne dass du eine globale Variable brauchst, die jeder Teil des Programms versehentlich überschreiben könnte.
+
+<LiveJavascript
+    initialCode={`
+function createCounter() {
+  let count = 0;
+  return () => {
+    count++;
+    return count;
+  };
+}
+
+const counterA = createCounter();
+const counterB = createCounter();
+console.log(counterA()); // 1
+console.log(counterA()); // 2
+console.log(counterB()); // 1, eigener Zähler
+
+// console.log(count);
+`} />
+
+Jeder Aufruf von `createCounter` legt ein neues `count` an, das nur die zurückgegebene Funktion erreicht. Auch Callbacks sind oft Closures, wenn sie Variablen der umgebenden Funktion nutzen.
+
+**Zum Experimentieren:**
+
+* Entferne die `//` in der letzten Zeile. Von außen ist `count` nicht sichtbar.
+
+:::tip Zum Nachschlagen
+* [MDN: Scope](https://developer.mozilla.org/en-US/docs/Glossary/Scope)
+* [MDN: Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures)
+:::
+
+## 7. Objekte und Klassen
+
+### Objekte
+
+Ein Objekt fasst zusammengehörige Daten unter Schlüsseln zusammen, den **Properties**. Ist eine Property eine Funktion, heißt sie **Methode**, und `this` verweist darin auf das Objekt selbst. Ein Datensatz aus der Datenbank oder eine Serverantwort im Format JSON (JavaScript Object Notation) ist im Code meist genau so ein Objekt (→ Kapitel 4).
+
+<LiveJavascript
+    initialCode={`
+const student = {
+  name: "Clara",
+  semester: 3,
+  kurse: ["Web Technologien", "Datenbanken"],
+  begruessen() {
+    console.log("Hallo, ich bin " + this.name);
+  },
+};
+
+student.semester = 4;
+console.log(student.semester);
+student.begruessen();
+`} />
+
+### Klassen
+
+Für viele gleich aufgebaute Objekte beschreibst du den Aufbau einmal als **Klasse**. Der `constructor` setzt beim Erzeugen mit `new` die Properties. Mit `extends` erbt eine Klasse von einer anderen, `super` ruft den Konstruktor der Elternklasse auf.
+
+<LiveJavascript
+    initialCode={`
+class Person {
+  constructor(name) {
+    this.name = name;
+  }
+
+  greet() {
+    console.log("Hallo, ich bin " + this.name);
+  }
+}
+
+class Student extends Person {
+  constructor(name, studiengang) {
+    super(name);
+    this.studiengang = studiengang;
+  }
+
+  study() {
+    console.log(this.name + " studiert " + this.studiengang);
+  }
+}
+
+const bob = new Person("Bob");
+const clara = new Student("Clara", "Informatik");
+bob.greet();
+clara.greet(); // geerbt von Person
+clara.study();
+`} />
+
+Klassen sind ein verbreiteter Weg, aber nicht der einzige. Viel JavaScript-Code kommt nur mit Objekten und Funktionen wie `createCounter` aus. Beide Stile sind etabliert. Getter, Setter und statische Methoden findest du bei MDN.
+
+### Prototypen
+
+Intern kennt JavaScript keine Klassen wie Java. Jedes Objekt verweist auf ein anderes Objekt, seinen **Prototyp**. Fehlt eine Property am Objekt, sucht JavaScript im Prototyp weiter, dann in dessen Prototyp. Diese **Prototypenkette** ist der Vererbungsmechanismus von JavaScript, `class` nur eine bequemere Schreibweise dafür. Deshalb hat selbst ein leeres Objekt `{}` eine Methode `toString()` aus `Object.prototype`.
+
+**Zum Experimentieren:**
+
+* Kopiere den Klassen-Code in die Konsole der Entwicklerwerkzeuge und gib `clara` ein. Unter `[[Prototype]]` findest du `study`, eine Ebene tiefer `greet`.
+* Lösche die Zeile `super(name);`. Eine abgeleitete Klasse muss zuerst den Elternkonstruktor aufrufen, sonst gibt es einen Fehler.
+
+:::tip Zum Nachschlagen
+* [MDN: Object basics](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Object_basics)
+* [MDN: Klassen](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes)
+* [MDN: Vererbung und die Prototypenkette](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)
+* [MDN: Getter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get)
+* [MDN: Statische Methoden](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/static)
+:::
+
+## 8. Zusammenfassung
+
+✅ **JavaScript ist die Sprache des Browsers** und läuft mit Node.js auch auf dem Server.
+
+✅ **`const` als Standard, `let` bei Neuzuweisung**. `var` ist wegen Function-Scope und Hoisting veraltet.
+
+✅ **Dynamische Typisierung**: Werte haben Typen, Variablen nicht. Primitive werden kopiert, Objekte und Arrays geteilt.
+
+✅ **Typ-Coercion**: `5 + '5'` ergibt `"55"`. Vergleiche deshalb mit `===`.
+
+✅ **Funktionen sind Werte**: Als Callbacks steuern sie Array-Methoden, Events und asynchronen Code.
+
+✅ **Closures**: Eine Funktion merkt sich ihre Umgebung und hält so Zustand ohne globale Variablen.
+
+✅ **Objekte und Klassen**: Objekte strukturieren Daten, Klassen sind eine Schreibweise für prototypenbasierte Vererbung.
