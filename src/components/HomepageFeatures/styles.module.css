@@ -6,9 +6,11 @@
 }
 
 .feature {
-  background-color: var(--mw-main-feature-background-color);
-  border-radius: 4px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background: var(--wt-glas);
+  border: 1px solid var(--wt-glas-rand);
+  border-radius: 16px;
+  box-shadow: var(--wt-glas-schatten);
+  backdrop-filter: blur(12px);
   height: 100%;
 }
 
@@ -18,10 +20,6 @@
 }
 
 .features h3 {
-  color: var(--ifm-color-primary);
-  font-weight: 900;
-}
-
-.feature li a {
-  font-family: var(--ifm-font-family-base);
+  color: var(--wt-akzent);
+  font-weight: 800;
 }

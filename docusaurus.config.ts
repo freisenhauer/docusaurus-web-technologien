@@ -1,4 +1,4 @@
-import {themes as prismThemes} from 'prism-react-renderer';
+import {prismFolien} from './src/css/prismFolien';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import path from 'path';
@@ -54,7 +54,11 @@ const config: Config = {
           remarkPlugins: [restoreExpressionIndentation],
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: [
+            require.resolve('@fontsource-variable/inter'),
+            require.resolve('@fontsource-variable/jetbrains-mono'),
+            './src/css/custom.css',
+          ],
         },
       } satisfies Preset.Options,
     ],
@@ -97,7 +101,7 @@ const config: Config = {
       ],
     },
     footer: {
-      style: 'dark',
+      style: 'light',
       links: [
         {
           title: 'Inhalte',
@@ -138,8 +142,8 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Frederic Reisenhauer. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: prismFolien,
+      darkTheme: prismFolien,
     },
   } satisfies Preset.ThemeConfig,
 };

@@ -1,35 +1,35 @@
-/* Gesamt-Wrapper mit Border und Schatten */
 .wrapper {
   max-width: 768px;
   margin: 1.5rem auto;
   padding: 1rem;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--wt-glas-rand);
+  border-radius: 16px;
+  box-shadow: var(--wt-glas-schatten);
+  background: var(--wt-glas);
+  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* Editor-Bereich */
 .editorWrap {
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 8px;
+  border: 1px solid var(--wt-code-rand);
+  border-radius: 12px;
   overflow: hidden;
-  background: var(--ifm-code-background);
+  background: var(--wt-code-hintergrund);
 }
 
 .editor {
-  font-family: "Fira Code", monospace;
+  font-family: var(--wt-schrift-code);
+  font-variant-ligatures: none;
   font-size: 14px;
   line-height: 1.5;
   outline: none;
   min-height: 220px;
   white-space: pre;
   overflow-x: auto;
-  background: var(--ifm-code-background) !important;
-  color: var(--ifm-font-color-base);
+  color: #d4d4d4;
+  caret-color: #e8f1f3;
 }
 
 .editor textarea,
@@ -38,27 +38,58 @@
   color: inherit !important;
 }
 
-/* Button */
+/* Token-Farben wie in den Folien (folien.css .code-farben). */
+.editorWrap :global(.token.comment),
+.editorWrap :global(.token.prolog),
+.editorWrap :global(.token.doctype),
+.editorWrap :global(.token.cdata) { color: #6a9955; font-style: italic; }
+.editorWrap :global(.token.punctuation),
+.editorWrap :global(.token.operator),
+.editorWrap :global(.token.entity) { color: #d4d4d4; background: none; }
+.editorWrap :global(.token.tag),
+.editorWrap :global(.token.boolean),
+.editorWrap :global(.token.important) { color: #569cd6; }
+.editorWrap :global(.token.constant) { color: #4fc1ff; }
+.editorWrap :global(.token.number) { color: #b5cea8; }
+.editorWrap :global(.token.attr-name),
+.editorWrap :global(.token.property),
+.editorWrap :global(.token.variable),
+.editorWrap :global(.token.parameter) { color: #9cdcfe; }
+.editorWrap :global(.token.string),
+.editorWrap :global(.token.attr-value),
+.editorWrap :global(.token.char),
+.editorWrap :global(.token.url) { color: #ce9178; background: none; }
+.editorWrap :global(.token.regex) { color: #d16969; }
+.editorWrap :global(.token.keyword),
+.editorWrap :global(.token.atrule) { color: #c586c0; }
+.editorWrap :global(.token.function) { color: #dcdcaa; }
+.editorWrap :global(.token.class-name),
+.editorWrap :global(.token.builtin) { color: #4ec9b0; }
+.editorWrap :global(.token.selector) { color: #d7ba7d; }
+
 .runBtn {
-  background: var(--ifm-color-primary);
-  color: #ffffff;
-  padding: 0.5rem 1rem;
-  border-radius: 12px;
+  background: var(--wt-verlauf);
+  color: var(--wt-auf-akzent);
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
   border: none;
   cursor: pointer;
-  transition: background 0.2s;
   font-size: 14px;
+  font-weight: 600;
   align-self: flex-start;
 }
 .runBtn:hover {
-  background: var(--ifm-color-primary-dark);
+  filter: brightness(1.08);
+}
+.runBtn:focus-visible {
+  outline: 2px solid var(--wt-akzent);
+  outline-offset: 2px;
 }
 .runBtnDisabled {
-  background: var(--ifm-color-primary-lighter);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Grid für Ausgabe und Console */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -67,21 +98,24 @@
 
 .outputBox {
   padding: 0.75rem;
-  background: var(--ifm-code-background);
-  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--wt-chip);
+  border: 1px solid var(--wt-glas-rand);
   border-radius: 12px;
   min-height: 6rem;
   font-size: 13px;
   display: flex;
   flex-direction: column;
-  color: var(--ifm-font-color-base);
+  color: var(--wt-text);
 }
 
 .outputLabel {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-family: var(--wt-schrift-code);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin-bottom: 0.5rem;
-  color: var(--ifm-font-color-base);
+  color: var(--wt-akzent);
 }
 
 .outputPre {
@@ -89,15 +123,16 @@
   white-space: pre-wrap;
   flex: 1;
   margin: 0;
-  color: var(--ifm-font-color-base);
+  padding: 0;
+  background: transparent;
+  color: var(--wt-text);
 }
 
-/* in LiveJavascript.module.css ergänzen */
 .previewWrap {
-  border: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--wt-glas-rand);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--ifm-background-surface-color);
+  background: var(--wt-hintergrund);
 }
 
 .previewFrame {
@@ -107,7 +142,7 @@
 }
 
 .hasErrors {
-  outline: 2px solid rgba(239, 68, 68, 0.6); /* rot */
+  outline: 2px solid var(--wt-gefahr);
   outline-offset: -2px;
 }
 

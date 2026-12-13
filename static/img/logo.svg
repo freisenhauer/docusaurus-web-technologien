@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- Main circle with solid Coral color -->
-  <circle cx="50" cy="50" r="48" fill="#FF6B6B" stroke="#0D7377" stroke-width="3"/>
-
-  <!-- Text: WT -->
-  <text x="50" y="70" font-family="Arial, sans-serif" font-size="45" font-weight="bold" fill="#FFFFFF" text-anchor="middle">WT</text>
+  <defs>
+    <linearGradient id="verlauf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#verlauf)"/>
+  <text x="50" y="66" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="800" fill="#FFFFFF" text-anchor="middle">WT</text>
 </svg>

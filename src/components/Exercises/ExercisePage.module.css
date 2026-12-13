@@ -37,12 +37,18 @@
 }
 
 .chapterLabel {
-  font-size: 0.9rem;
-  color: var(--ifm-color-primary);
+  align-self: flex-start;
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: var(--wt-chip);
+  font-family: var(--wt-schrift-code);
+  font-size: 0.75rem;
+  color: var(--wt-akzent);
   font-weight: 600;
   margin: 0 0 1rem 0;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.1em;
 }
 
 .titleRow {
@@ -66,10 +72,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
-  background: var(--ifm-color-primary);
-  color: white;
+  background: var(--wt-verlauf);
+  color: var(--wt-auf-akzent);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: 999px;
   font-weight: 600;
   font-size: 0.95rem;
   transition: background-color 0.2s ease;
@@ -78,8 +84,8 @@
 }
 
 .githubLink:hover {
-  background: var(--ifm-color-primary-dark);
-  color: white;
+  filter: brightness(1.08);
+  color: var(--wt-auf-akzent);
   text-decoration: none;
 }
 
@@ -142,12 +148,13 @@
 }
 
 .content pre {
-  background: var(--ifm-code-background);
+  background: var(--wt-code-hintergrund);
+  color: #d4d4d4;
   padding: 1rem;
-  border-radius: 6px;
+  border-radius: 12px;
   overflow-x: auto;
   margin-bottom: 1rem;
-  border: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--wt-code-rand);
 }
 
 .content pre code {
