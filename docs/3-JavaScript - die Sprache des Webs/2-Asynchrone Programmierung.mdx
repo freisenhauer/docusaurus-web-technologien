@@ -10,33 +10,7 @@ Viele Aufgaben im Web brauchen Zeit: Daten laden, Dateien lesen, auf Timer warte
 
 ## 1. Das Modell: Call Stack, Web APIs und Event Loop
 
-Wenn du dieses Modell kennst, werden viele scheinbar komische Reihenfolgen logisch.
-
-```text
-┌──────────────────────────────┐
-│          Call Stack          │  <- Hier läuft dein synchroner JS-Code
-└──────────────┬───────────────┘
-               │ registriert Callback/Promise
-┌──────────────▼───────────────┐
-│     Web APIs / Runtime       │  <- Timer, Netzwerk, Dateisystem
-└──────────────┬───────────────┘
-               │ Ergebnis fertig
-     ┌─────────▼─────────┐   ┌──────────────────┐
-     │  Task Queue       │   │ Microtask Queue  │
-     │ (z.B. setTimeout) │   │ (Promise.then)   │
-     └─────────┬─────────┘   └─────────┬────────┘
-               └─────────────┬─────────┘
-                             ▼
-                        Event Loop
-```
-
-* **Call Stack**: Führt genau eine Funktion nach der anderen aus.
-* **Web APIs**: Browser (bzw. Node.js) übernehmen die eigentliche Wartezeit außerhalb des Stacks.
-* **Event Loop**: Schiebt fertige Aufgaben aus den Queues auf den Stack, sobald dieser leer ist.
-* **Task (Macrotask)**: Ein normaler Eintrag in der Task Queue, zum Beispiel ein `setTimeout`-Callback oder ein Klick.
-* **Microtask**: Promise-Callbacks (`then`, `catch`, `finally`). Sie laufen vor dem nächsten Task.
-
-Das zeigt sich an der Ausgabereihenfolge:
+Asynchroner Code läuft nicht unbedingt in der Reihenfolge, in der er dasteht. Probier es aus: In welcher Reihenfolge erscheinen die vier Ausgaben? Überleg dir erst eine Antwort und führe den Code dann aus.
 
 <LiveJavascript
     initialCode={`
@@ -51,13 +25,60 @@ Promise.resolve().then(() => {
 });
 
 console.log("Ende");
-// Ausgabe: Start, Ende, Promise-Microtask, Timer fertig!
 `}
 />
 
+Obwohl der Timer 0 Millisekunden wartet, kommt er zuletzt. Das erklärt ein Modell, das du dir wie eine Küche mit nur einem Koch vorstellen kannst. Er kann immer nur ein Gericht gleichzeitig zubereiten. Muss etwas in den Ofen, stellt er es hinein und kocht sofort weiter, statt davor zu warten. Klingelt der Ofen, hängt ein Zettel an der Pinnwand. Der Koch schaut erst auf die Pinnwand, wenn er mit seinem aktuellen Gericht fertig ist. Eilige Zettel nimmt er dabei vor allen anderen.
+
+In JavaScript heißen diese Teile so:
+
+* **Call Stack** (der Koch): Hier läuft dein Code, immer genau eine Funktion nach der anderen. Was hier läuft, wird nie unterbrochen.
+* **Web APIs** (der Ofen): Browser oder Node.js übernehmen das Warten, etwa auf einen Timer oder eine Antwort aus dem Netz. Währenddessen läuft der Call Stack weiter.
+* **Queues** (die Pinnwand): Ist das Warten vorbei, landet die Funktion, die danach laufen soll, der **Callback**, in einer Warteschlange. Es gibt zwei davon. In die **Microtask Queue** kommen die Callbacks von Promises (`then`, `catch`, `finally`), in die **Task Queue** alles andere, etwa `setTimeout` oder ein Klick.
+* **Event Loop** (der Blick auf die Pinnwand): Sobald der Call Stack leer ist, holt der Event Loop den nächsten Callback aus einer Queue und legt ihn auf den Stack. Dabei leert er immer zuerst die Microtask Queue komplett und nimmt erst dann den nächsten Task.
+
+Die Abbildung zeigt diesen Kreislauf. Lies sie entlang der Nummern:
+
+```text
+  ┌────────────────────────────────────────┐
+  │ Call Stack                             │
+  │ führt deinen Code aus, eins nach dem   │
+  │ anderen                                │
+  └───┬────────────────────────────────▲───┘
+      │                                │
+      │ 1. gibt Wartendes              │ 4. Event Loop: Ist der Stack leer,
+      │    ab und macht                │    kommt der nächste Callback dran,
+      │    sofort weiter               │    Microtasks zuerst
+      ▼                                │
+  ┌─────────────────┐  3. fertig  ┌────┴────────────────────────┐
+  │ Web APIs        │────────────▶│ Microtask Queue  (zuerst)   │
+  │ Timer, Netzwerk │  Callback   │ Task Queue       (danach)   │
+  │                 │  einreihen  │                             │
+  └─────────────────┘             └─────────────────────────────┘
+   2. warten, ohne den
+      Stack zu blockieren
+```
+
+Mit diesem Modell lässt sich das Beispiel von oben Zeile für Zeile nachvollziehen:
+
+| Schritt | Code | Was passiert | Ausgabe |
+|---|---|---|---|
+| 1 | `console.log("Start")` | läuft sofort auf dem Call Stack | Start |
+| 2 | `setTimeout(…, 0)` | Der Timer geht an die Web APIs. Nach 0 ms reihen sie den Callback in die Task Queue ein. | |
+| 3 | `Promise.resolve().then(…)` | Das Promise ist schon erfüllt, es gibt nichts zu warten. Der Callback kommt direkt in die Microtask Queue. | |
+| 4 | `console.log("Ende")` | läuft sofort auf dem Call Stack | Ende |
+| 5 | | Der Code ist durch, der Call Stack ist leer. Der Event Loop schaut zuerst in die Microtask Queue. | Promise-Microtask |
+| 6 | | Die Microtask Queue ist leer, jetzt kommt der nächste Task dran. | Timer fertig! |
+
+Daraus folgen zwei Regeln, die du dir merken solltest:
+
+* **Ein Callback läuft frühestens, wenn der Call Stack leer ist.** Die Zeit bei `setTimeout` ist deshalb eine Mindestwartezeit, keine genaue Zeitangabe.
+* **Langer synchroner Code blockiert alles.** Solange der Call Stack beschäftigt ist, kommt kein Callback dran. Im Browser reagiert die Seite dann nicht auf Klicks, im Backend nimmt der Server keine weiteren Anfragen an.
+
 **Zum Experimentieren:**
 
-* Setze die Wartezeit des Timers auf `1000`. Die Reihenfolge bleibt gleich.
+* Setze die Wartezeit des Timers auf `1000`. Die Reihenfolge bleibt gleich, nur die letzte Ausgabe kommt später.
+* Füge vor `console.log("Ende")` eine Schleife ein, die den Call Stack zwei Sekunden lang beschäftigt: `const bis = Date.now() + 2000; while (Date.now() < bis) {}`. Der Timer hätte längst fertig sein müssen, trotzdem kommt sein Callback erst nach „Ende“ und nach dem Promise dran.
 
 ## 2. Callbacks und Callback Hell
 
