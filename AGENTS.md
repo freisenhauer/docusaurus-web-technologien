@@ -131,6 +131,7 @@ Offene Todos werden als **GitHub Issues** geführt.
 ## Nützliche Befehle
 
 ```bash
-yarn start   # lokaler Dev-Server mit Live-Reload
-yarn build   # statischer Build nach build/
+pnpm install   # Abhängigkeiten installieren
+pnpm start     # lokaler Dev-Server mit Live-Reload
+pnpm build     # statischer Build nach build/
 ```
