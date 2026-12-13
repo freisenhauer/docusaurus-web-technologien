@@ -18,18 +18,17 @@
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
-  border: 2px solid var(--ifm-color-primary-contrast-foreground);
-  background: var(--ifm-color-primary-contrast-background);
-  color: var(--ifm-color-primary-contrast-foreground);
-  border-radius: 8px;
+  border: none;
+  background: var(--wt-verlauf);
+  color: var(--wt-auf-akzent);
+  border-radius: 999px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
 .darkModeToggle:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  filter: brightness(1.08);
 }
 
 .darkModeToggle:active {

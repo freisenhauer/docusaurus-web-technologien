@@ -9,7 +9,6 @@ import "prismjs/components/prism-javascript";
 import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-css";
 import "prismjs/components/prism-markup";
-import "prismjs/themes/prism.css";
 
 import { transform } from "sucrase";
 

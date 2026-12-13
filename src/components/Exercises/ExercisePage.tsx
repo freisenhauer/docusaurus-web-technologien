@@ -52,7 +52,7 @@ export default function ExercisePage({ exerciseData }: ExercisePageProps): React
         <header className={styles.header}>
           <p className={styles.chapterLabel}>{chapterName}</p>
           <div className={styles.titleRow}>
-            <h1>{exerciseName}</h1>
+            <h1 className="seitentitel">{exerciseName}</h1>
             <Link
               to={exercise.url}
               className={styles.githubLink}

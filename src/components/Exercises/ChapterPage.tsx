@@ -66,7 +66,7 @@ export default function ChapterPage({ chapterData }: ChapterPageProps): JSX.Elem
         </nav>
 
         <header className={styles.header}>
-          <h1>{chapterName}</h1>
+          <h1 className="seitentitel">{chapterName}</h1>
           <Link
             to={chapterData.url}
             className={styles.githubLink}
