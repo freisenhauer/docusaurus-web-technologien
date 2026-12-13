@@ -1,959 +1,488 @@
 ---
 sidebar_position: 2
 title: "2. Grundbausteine des Internets"
-description: "In diesem Abschnitt machen wir einen Rückblick auf die Protokolle und Technologien, auf denen das Internet basiert."
+description: "Was passiert zwischen der Eingabe einer URL und der fertigen Antwort? Wir begleiten einen Request über DNS, IP und TCP bis zu HTTP und REST."
 ---
 
-import {
-    InlineCode,
-    Table,
-    TableBody,
-    TableCell,
-    TableColumn,
-    TableHeader,
-    TableRow, Text
-} from "@mittwald/flow-react-components";
+import LiveJavascript from "@site/src/components/LiveCode/LiveJavascript";
 
-Das moderne Web basiert auf einer Vielzahl von Protokollen und Technologien, die zusammenarbeiten, um Daten zwischen Clients und Servern auszutauschen. In diesem Kapitel werfen wir einen Blick auf die wichtigsten Grundbausteine des Internets – von den Schichten des TCP/IP-Modells über HTTP und REST bis hin zu den Details von URLs und MIME Types. Du wirst verstehen, wie Daten strukturiert, adressiert und übertragen werden, und warum diese Konzepte für die Entwicklung moderner Web-Applikationen fundamental sind.
+Du tippst `https://bibliothek.example/books/123` in die Adresszeile, drückst Enter, und einen Augenblick später siehst du die Seite zu einem Buch. Dazwischen arbeiten mehrere Protokolle zusammen, jedes mit einer klar abgegrenzten Aufgabe. In diesem Kapitel begleiten wir genau diesen einen Request auf seiner Reise. Am Ende weißt du, welche Bausteine beteiligt sind und warum Web-APIs (Application Programming Interfaces) so aussehen, wie sie aussehen.
 
-## 1. Kurze Vorschau auf das Transmission Control Protocol/Internet Protocol (TCP/IP) Modell
-
-* Das **TCP/IP Modell** ist ein Protokollmodell, das die Kommunikation im Internet beschreibt.
-* **Vier Schichten**: Es besteht aus vier Schichten, die jeweils spezifische Aufgaben in der Datenübertragung übernehmen.
-* **Hierarchischer Aufbau**: Die einzelnen Schichten bauen aufeinander auf
-* **Tiefergehende Anforderungen**: Jede Schicht erfüllt tiefergehende Anforderungen an die Kommunikation als die darunterliegende Schicht.
-* **Unabhängigkeit**: Dieser Aufbau ermöglicht bspw. Übertragungsprotokolle unabhängig von den darunterliegenden Technologien zu entwickeln. Bspw. ist dies der Grund, warum die gleichen höher liegenden Protokolle sowohl für Ethernet als auch für WLAN verwendet werden können.
-* **DARPA**: Das Modell wurde von der DARPA (Defense Advanced Research Projects Agency) entwickelt und stellt derzeit das Standardmodell für die Kommunikation im Internet dar.
-* **Alternative**: Alternativ existiert noch das ISO OSI Modell, welches jedoch in der Praxis kaum noch verwendet wird.
-* **Vertiefung**: Weitere Behandlung findet im Modul "Rechnernetze" statt
-
-### Die 4 Schichten des (TCP/IP) Modells
+## 1. Die Reise eines Requests im Überblick
 
 ```
-┌─────────────────────────────────────────┐
-│   Schicht 4: Anwendungsschicht          │
-│   (HTTP, FTP, SMTP, DNS)                │
-├─────────────────────────────────────────┤
-│   Schicht 3: Transportschicht           │
-│   (TCP, UDP)                            │
-├─────────────────────────────────────────┤
-│   Schicht 2: Internetschicht            │
-│   (IP, ICMP)                            │
-├─────────────────────────────────────────┤
-│   Schicht 1: Netzwerkzugriffsschicht    │
-│   (Ethernet, WLAN)                      │
-└─────────────────────────────────────────┘
+  Eingabe: https://bibliothek.example/books/123
+     │
+     ▼
+  1. URL zerlegen       Schema https, Host bibliothek.example, Pfad /books/123
+     │
+     ▼
+  2. DNS                bibliothek.example  ▶  203.0.113.10
+     │
+     ▼
+  3. TCP und TLS        Verbindung zu 203.0.113.10, Port 443, verschlüsselt
+     │
+     ▼
+  4. HTTP-Request       GET /books/123
+     │
+     ▼
+  5. HTTP-Response      200 OK, dazu der Inhalt
+     │
+     ▼
+  Der Browser zeigt die Seite an
 ```
 
-* **Schicht 1: Netzwerkzugriffsschicht**
-    * **Physikalische Übertragung**: Beinhaltet die physikalische Übertragung von Bits und die Sicherung der fehlerfreien Übertragung
-    * Beantwortet die Fragen:
-        * Was muss mit dem Kabel oder der Luft passieren, um 0 und 1 zu übertragen?
-        * Was muss passieren, um sicherzustellen, dass die 0 und 1 korrekt ankommen?
-    * Beispiele: Ethernet, WLAN
+Jeder Schritt löst genau ein Problem und verlässt sich darauf, dass die anderen ihre Arbeit machen. HTTP (Hypertext Transfer Protocol) muss nicht wissen, ob die Daten per WLAN (Wireless Local Area Network) oder Glasfaser reisen. TCP (Transmission Control Protocol) muss nicht wissen, ob es gerade eine Webseite oder eine E-Mail transportiert. Diese Arbeitsteilung ist der Grund, warum das Internet mit so unterschiedlicher Technik funktioniert. Die folgenden Abschnitte gehen die Schritte der Reihe nach durch, mit dem Schwerpunkt auf HTTP, denn damit arbeitest du als Web-Entwickler:in täglich.
 
-* **Schicht 2: Internetschicht**
-    * **Routing**: Verantwortlich für das Routing von Datenpaketen zwischen Netzwerken
-    * Beantwortet die Frage:
-        * Wie finden die Daten den Weg von einem Gerät zum richtigen Empfänger - auch über viele Zwischenstationen?
-    * Beispiele: IP (Internet Protocol), ICMP (Internet Control Message Protocol)
+## 2. Die URL: Wohin geht die Anfrage?
 
-* **Schicht 3: Transportschicht**
-    * **Zuverlässige Übertragung**: Gewährleistung der zuverlässigen Übertragung von Datenrahmen
-    * Gewährleistet die zuverlässige Übertragung von Datenströmen
-    * **Session-Management**: Verwaltung von Sitzungen zwischen Anwendungen
-    * Beantwortet die Fragen:
-        * Wie stellen wir sicher, dass alle Datenpakete vollständig, richtig und in der richtigen Reihenfolge ankommen?
-        * Wie behalten wir den Überblick, wer mit wem spricht, welche Datenpakete zu welchem Gespräch gehören und wo wir im Gespräch gerade sind?
-    * Beispiele: TCP, UDP
+Eine **URI** (Uniform Resource Identifier) bezeichnet eine Ressource eindeutig. Die häufigste Form ist die **URL** (Uniform Resource Locator), die zusätzlich sagt, **wo** und **wie** man die Ressource erreicht. Jede URL ist also eine URI. In der Praxis werden beide Begriffe meist gleichbedeutend verwendet. Daneben gibt es URNs (Uniform Resource Names), die eine Ressource nur benennen, etwa ein Buch über seine ISBN (Internationale Standardbuchnummer): `urn:isbn:0451450523`. Für dieses Modul spielen sie keine Rolle.
 
-* **Schicht 4: Anwendungsschicht**
-    * **Datenformatierung**: Formatierung und Übersetzung von Daten für die Anwendung
-    * **Dienste**: Bereitstellung von Diensten für Anwendungen
-    * Beantwortet die Fragen:
-        * Wie müssen die Daten aufbereitet sein, damit Sender und Empfänger sie verstehen können?
-        * Welche Information/Anfrage möchte die Anwendung senden und welche Antwort erwartet sie?
-    * Beispiele: HTTP, FTP, SMTP, DNS
-
-### Relevant für Web Technologien
-
-* Besonders relevante Protokolle für Web Technologien sind:
-    * **IP** (Internet Protocol) - Vermittlungsschicht
-    * **TCP** (Transmission Control Protocol) - Transportschicht
-    * **HTTP** (Hypertext Transfer Protocol) - Anwendungsschicht
-    * **HTTPS** (HTTP Secure) - Anwendungsschicht (sichere Variante von HTTP)
-    * **DNS** (Domain Name System) - Anwendungsschicht (Übersetzung von Domainnamen in IP-Adressen)
-
-### Internet Protocol (IP)
-
-* **IP** ist das grundlegende Protokoll für die Adressierung und das Routing von Datenpaketen im Internet.
-* **Netzwerkübergreifend**: Es ermöglicht die Kommunikation zwischen Geräten über verschiedene Netzwerke hinweg.
-* **IP-Adressen** sind eindeutige Identifikatoren für Geräte im Internet.
-* **Erreichbarkeit**: Jede Webseite, jede Web Applikation und jeder Dienst im Internet oder Intranet ist über eine IP-Adresse erreichbar.
-* **IP-Pakete** enthalten die Quell- und Ziel-IP-Adressen sowie die Nutzdaten.
-* **Zwei Versionen**: Dabei muss unterschieden werden zwischen IPv4 (32-Bit Adressen) und IPv6 (128-Bit Adressen).
-* **IPv4** ist das aktuell noch am weitesten verbreitete Protokoll
-* Aufgrund der begrenzten Anzahl an Adressen wird zunehmend auf **IPv6** umgestellt.
+Der Browser zerlegt eine URL in ihre Bestandteile:
 
 ```
-  IPv4 (32-Bit)                    IPv6 (128-Bit)
-  ┌────────────────────┐          ┌──────────────────────────────────┐
-  │  192.168.1.1       │          │  2001:0db8:85a3:0000:0000:8a2e:  │
-  │                    │          │  0370:7334                       │
-  │  4,3 Milliarden    │    →     │  340 Sextillionen (36 Nullen)    │
-  │  Adressen          │          │  Adressen                        │
-  │  (erschöpft)       │          │  (praktisch unbegrenzt)          │
-  └────────────────────┘          └──────────────────────────────────┘
+https://bibliothek.example:443/books?author=42&sort=title#treffer
+└─┬─┘   └────────┬───────┘ └┬┘└──┬─┘└─────────┬─────────┘└───┬──┘
+Schema         Host       Port Pfad         Query        Fragment
 ```
 
-:::info IPv4 vs IPv6
-IPv4 ermöglicht etwa 4,3 Milliarden eindeutige Adressen, während IPv6 eine nahezu unbegrenzte Anzahl (340 Sextillionen, 36 Nullen) an Adressen bereitstellt. Der Umstieg auf IPv6 ist notwendig, da die IPv4-Adressen erschöpft sind.
+* **Schema**: das Protokoll, hier `https`.
+* **Host**: der Domainname oder die IP-Adresse (Internet Protocol) des Servers.
+* **Port**: optional. Fehlt er, gilt der Standard des Schemas, 80 für `http` und 443 für `https`.
+* **Pfad**: welche Ressource auf dem Server gemeint ist.
+* **Query**: optionale Parameter als `name=wert`, getrennt durch `&`. Typisch für Filter, Suche und Sortierung.
+* **Fragment**: eine Sprungmarke innerhalb des Dokuments. Es bleibt im Browser und wird nicht an den Server geschickt.
+
+Innerhalb einer Webseite schreibst du oft nur **relative URLs** wie `/books/7` oder `cover.jpg`. Der Browser ergänzt sie anhand der URL der aktuellen Seite, der **Base-URL**, zu einer vollständigen Adresse.
+
+Schema, Host und Port zusammen bilden den **Origin**, hier `https://bibliothek.example`. `https://api.bibliothek.example` ist bereits ein anderer Origin. Der Browser knüpft an den Origin viele Sicherheitsregeln, etwa welche Seite auf welche Daten zugreifen darf.
+
+Der Browser bringt einen URL-Zerleger mit. Den Code musst du noch nicht verstehen, JavaScript folgt in Kapitel 3.
+
+<LiveJavascript
+    initialCode={`
+const url = new URL("https://bibliothek.example:443/books?author=42&sort=title#treffer");
+
+console.log("Schema:  ", url.protocol);
+console.log("Host:    ", url.hostname);
+console.log("Port:    ", url.port);
+console.log("Pfad:    ", url.pathname);
+console.log("Autor:   ", url.searchParams.get("author"));
+console.log("Fragment:", url.hash);
+console.log("Origin:  ", url.origin);
+`}
+/>
+
+**Zum Experimentieren:**
+* Der Port ist leer, weil 443 der Standard für `https` ist. Ändere ihn auf `8443` und beobachte Port und Origin.
+* Ändere das Schema auf `http`. Was passiert mit dem Port `443`?
+
+:::tip Zum Nachschlagen
+* [MDN (Mozilla Developer Network): What is a URL?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL)
+* [MDN: Origin](https://developer.mozilla.org/en-US/docs/Glossary/Origin)
 :::
 
-* **Private Adressbereiche**: Aufgrund der begrenzten Zahl von IPv4 Adressen gibt es Adressbereiche, die für private Netzwerke reserviert sind, um die Adressknappheit zu umgehen.
-* **Nur lokal**: Diese Adressen sind nicht im Internet erreichbar, sondern nur innerhalb eines privaten Netzwerks.
-* **NAT (Network Address Translation)**: Um diese privaten Adressen im Internet zu nutzen, wird NAT verwendet, um sie in öffentliche IP-Adressen umzuwandeln.
-* **Router**: Dazu wird ein Router benötigt, der die Adressen übersetzt und die Pakete entsprechend weiterleitet.
+## 3. DNS: Vom Namen zur Adresse
+
+Rechner adressieren sich über Zahlen, die **IP-Adressen** (→ Abschnitt 4). Menschen merken sich lieber Namen. Das **DNS** (Domain Name System) übersetzt zwischen beiden, ähnlich wie ein Telefonbuch. Anders als ein Telefonbuch steht das DNS aber nicht an einer Stelle. Es ist ein **Baum**, dessen Teile von vielen verschiedenen Servern verwaltet werden.
+
+Diesen Baum siehst du schon im Namen selbst. Du liest einen Domainnamen von rechts nach links, jeder Punkt trennt eine Ebene:
 
 ```
-    Privates Netzwerk                 Router (NAT)              Öffentliches Internet
-    (192.168.x.x)
-
-  ┌──────────────────┐              ┌─────────┐              ┌──────────────────┐
-  │   PC 1           │              │         │              │                  │
-  │ 192.168.1.100    │─────┐        │  NAT    │              │  Webserver       │
-  └──────────────────┘     │        │         │              │  93.184.216.34   │
-                           │        │ Private │  Übersetzung │                  │
-  ┌──────────────────┐     ├───────▶│ Seite:  │─────────────▶│                  │
-  │   PC 2           │     │        │ 192.168 │              │                  │
-  │ 192.168.1.101    │─────┤        │  .1.1   │              │                  │
-  └──────────────────┘     │        │         │              │                  │
-                           │        │ Öffent- │◀─────────────│                  │
-  ┌──────────────────┐     │        │ liche   │              │                  │
-  │   Smartphone     │     │        │ Seite:  │              │                  │
-  │ 192.168.1.102    │─────┘        │ 203.0.  │              │                  │
-  └──────────────────┘              │ 113.5   │              │                  │
-                                    └─────────┘              └──────────────────┘
-
-     Nur im lokalen                     │                    Im Internet erreichbar
-     Netzwerk erreichbar                │
-                                        ▼
-                             Alle Geräte teilen sich
-                             eine öffentliche IP
+                           . (Root)
+           ┌───────────────┼───────────────┐
+          de              org           example         Top-Level-Domains
+           │               │               │
+       mittwald        wikipedia      bibliothek        Domains
+                                      ┌────┴────┐
+                                     www       api      Subdomains
 ```
 
-### Domain Name System (DNS)
+* **Root**: die Wurzel des Baums. Sie hat keinen Namen und wird als einzelner Punkt geschrieben.
+* **Top-Level-Domains** (TLD): die oberste benannte Ebene, etwa `.de`, `.org` oder `.example`.
+* **Domains**: der Teil, den jemand bei einer Registrierungsstelle anmeldet, etwa `bibliothek.example`.
+* **Subdomains**: legt der Inhaber selbst an, so viele er will, etwa `www.bibliothek.example` und `api.bibliothek.example`.
 
-* **DNS** ist ein hierarchisches System zur Übersetzung von Domainnamen in IP-Adressen.
-* **Benutzerfreundlich**: Nutzer geben in der Regel Domainnamen (z.B. www.example.com) ein, die dann in die entsprechende IP-Adresse aufgelöst werden.
-* **Merkbare Namen**: Die Relevanz für Web Technologien liegt darin, dass DNS die Benutzerfreundlichkeit des Internets verbessert, indem es die Verwendung von leicht merkbaren Domainnamen anstelle von numerischen IP-Adressen ermöglicht.
-* IPv4 Adressen sind in der Regel noch einigermaßen merkbar, aber IPv6 Adressen sind für Menschen kaum noch zu merken.
-    * **IPv4 Format**: IPv4 Adressen werden numerisch in 4 Segmenten von 0 bis 254 unterteilt dargestellt
-        * Beispiel: 127.0.0.1 (localhost, die eigene Maschine, auch Loopback-Adresse genannt)
-    * **IPv6 Format**: IPv6 Adressen werden hexadezimal in 8 Segmenten von 0 bis FFFF unterteilt dargestellt
-        * Beispiel: 2001:0db8:85a3:0000:0000:8a2e:0370:7334
-* **DNS-Anfrage**: Um eine Domain in eine IP-Adresse aufzulösen, sendet der Client eine Anfrage an einen DNS-Server.
-* **Datenbank-Lookup**: Der DNS-Server sucht die zugehörige IP-Adresse in seiner Datenbank und sendet sie zurück an den Client.
-* **Hierarchische Weiterleitung**: Wenn der DNS-Server die IP-Adresse nicht kennt, kann er die Anfrage an andere DNS-Server weiterleiten, bis die Adresse gefunden wird.
+Jede Ebene ist nur für ihre direkten Kinder zuständig und **delegiert** alles darunter. Die Root-Server kennen nur die Server der Top-Level-Domains. Der Server für `.example` kennt nur die Server der einzelnen Domains. Und nur der Server von `bibliothek.example` weiß, welche IP-Adresse `www.bibliothek.example` hat.
+
+Um einen Namen aufzulösen, fragt dein Rechner aber nicht sofort die Root-Server. Die Auflösung läuft in zwei Phasen.
+
+**Phase 1: Zwischenspeicher fragen.** Die Anfrage läuft von innen nach außen, und die erste Station, die den Namen kennt, antwortet sofort. Auf dem Rückweg merkt sich jede Station die Antwort für eine festgelegte Zeit. Fragt danach ein anderes Gerät im selben Netz nach demselben Namen, antwortet schon der Router:
 
 ```
-  ┌──────────────┐
-  │   Browser    │  1. Nutzer gibt ein: www.example.com
-  │   (Client)   │
-  └──────┬───────┘
-         │
-         │ 2. DNS-Anfrage: "Was ist die IP von www.example.com?"
-         │
-         ▼
-  ┌──────────────────────┐
-  │   Lokaler DNS-Server │  3. Suche in lokaler Datenbank...
-  │   (z.B. vom Provider)│     └─▶ Nicht gefunden!
-  └──────┬───────────────┘
-         │
-         │ 4. Weiterleitung an übergeordneten DNS-Server
-         │
-         ▼
-  ┌──────────────────────┐
-  │  Root DNS-Server     │  5. Verweist auf zuständigen Server
-  │                      │     für .com-Domains
-  └──────┬───────────────┘
-         │
-         │ 6. Anfrage an .com DNS-Server
-         │
-         ▼
-  ┌──────────────────────┐
-  │  .com DNS-Server     │  7. Verweist auf DNS-Server für
-  │                      │     example.com
-  └──────┬───────────────┘
-         │
-         │ 8. Anfrage an example.com DNS-Server
-         │
-         ▼
-  ┌──────────────────────┐
-  │ example.com          │  9. IP-Adresse gefunden!
-  │ DNS-Server           │     93.184.216.34
-  └──────┬───────────────┘
-         │
-         │ 10. Antwort: 93.184.216.34
-         │
-         ▼
-  ┌──────────────┐
-  │   Browser    │  11. Verbindung zu 93.184.216.34
-  │              │      wird hergestellt
-  └──────────────┘
-
+   Browser-Cache    Betriebssystem        Router           Resolver
+         │                 │                 │                 │
+         │ ─ Frage ──────▶ │ ─ Frage ──────▶ │ ─ Frage ──────▶ │
+         │ ◀── Antwort ─── │ ◀── Antwort ─── │ ◀── Antwort ─── │
+    merkt sich        merkt sich        merkt sich        merkt sich
 ```
 
-### Transmission Control Protocol
+* **Browser-Cache**: Namen, die der Browser gerade erst aufgelöst hat.
+* **Betriebssystem**: ein eigener Cache und die Datei `hosts`, in der feste Zuordnungen stehen können.
+* **Router**: Im Heimnetz ist meist der Router als DNS-Server eingetragen. Er hat ebenfalls einen Cache und leitet sonst weiter.
+* **Resolver**: ein Server beim Internetanbieter oder ein öffentlicher wie `1.1.1.1`. Er erledigt die eigentliche Arbeit.
 
-* **TCP** ist **verbindungsorientiert**
-* **Handshake**: Vor dem Datentransfer muss eine logische Verbindung zwischen Sender und Empfänger aufgebaut werden (Handshake).
-* **Zuverlässige Übertragung**: Das Hauptziel ist die zuverlässige, geordnete und fehlerfreie Übertragung von Datenpaketen.
-* **Ergänzt IP**: Es ergänzt das Internet Protocol (IP), das für die Adressierung und das Routing von Datenpaketen verantwortlich ist, aber selbst keine Garantie für die Zustellung oder Reihenfolge der Pakete bietet.
-* **TCP-Pakete** enthalten Sequenznummern, um die Reihenfolge der Pakete zu verfolgen, und Prüfsummen, um die Integrität der Daten zu überprüfen.
-* **TCP** ist wichtig für Web Technologien, da es die Grundlage für die meisten Internetprotokolle bildet, einschließlich HTTP und HTTPS.
+**Phase 2: Den Baum abwandern.** Kennt auch der Resolver den Namen nicht, wandert er den Baum von oben nach unten ab. Jeder Server auf dem Weg antwortet mit einem Verweis auf die nächste Ebene, erst der letzte kennt die Adresse:
 
 ```
-    Sender                                  Empfänger
-      │                                         │
-      │  Paket 1 (Seq: 1, Daten: "Hallo")       │
-      ├────────────────────────────────────────▶│
-      │                                         │ ✓ Empfangen
-      │ ◀───────────────────────────────────────┤
-      │         ACK 1 (Bestätigung)             │
-      │                                         │
-      │  Paket 2 (Seq: 2, Daten: " Welt")       │
-      ├─────────────────────✗ verloren          │
-      │                                         │
-      │  Paket 3 (Seq: 3, Daten: "!")           │
-      ├────────────────────────────────────────▶│
-      │                                         │ ✓ Empfangen
-      │                                         │ ✗ Fehlt Paket 2!
-      │ ◀───────────────────────────────────────┤
-      │         ACK 1 (erneut angefordert)      │
-      │                                         │
-      │  Paket 2 (Seq: 2, erneut gesendet)      │
-      ├────────────────────────────────────────▶│
-      │                                         │ ✓ Komplett!
-      │ ◀───────────────────────────────────────┤
-      │         ACK 3 (Alles empfangen)         │
-      │                                         │
-      Ergebnis: "Hallo Welt!" (korrekte Reihenfolge)
+  Resolver ──▶ 1. Root-Server               ▶ „Frag .example“
+           ──▶ 2. .example-Server           ▶ „Frag bibliothek.example“
+           ──▶ 3. bibliothek.example-Server ▶ „203.0.113.10“
 ```
 
-### Hypertext Transfer Protocol (HTTP)
+Auch dabei überspringt der Resolver Ebenen, die er schon kennt. Die Server für `.de` etwa hat er praktisch immer im Cache. Gibt es den Namen gar nicht, sagt das der zuständige Server verbindlich mit der Antwort `NXDOMAIN` (Non-Existent Domain), und der Browser meldet „Server nicht gefunden“.
 
-* **HTTP** ist das Protokoll, das für die Übertragung von Webseiten und Web Applikationen im Internet verwendet wird.
-* Es ermöglicht den Austausch von Daten zwischen Webservern und Webbrowsern.
-* **HTTP-Anfragen** werden von einem Client (z.B. Webbrowser) an einen Server gesendet, um Ressourcen wie HTML-Dokumente, Bilder oder Skripte anzufordern.
-* **HTTP-Antworten** enthalten die angeforderten Ressourcen sowie Statuscodes, die den Erfolg oder Misserfolg der Anfrage anzeigen.
-* **HTTP** ist ein zustandsloses Protokoll, was bedeutet, dass jede Anfrage unabhängig von vorherigen Anfragen behandelt wird.
-* HTTP wird im Folgenden noch ausführlicher behandelt, da es das zentrale Protokoll für dieses Modul ist.
+Weil so viele Stationen Antworten zwischenspeichern, ist der vollständige Weg durch den Baum selten nötig. Die Kehrseite: Eine Änderung an einem DNS-Eintrag braucht eine Weile, bis sie überall ankommt.
 
-### Hypertext Transfer Protocol Secure (HTTPS)
+:::info localhost
+Der Name `localhost` zeigt immer auf den eigenen Rechner, die sogenannte Loopback-Adresse `127.0.0.1`. Wenn du später einen eigenen Server startest (→ Kapitel 4), rufst du ihn über `http://localhost:3000` auf.
+:::
 
-* **HTTPS** ist die sichere Variante von HTTP, die eine verschlüsselte Kommunikation zwischen Client und Server ermöglicht.
-* Es verwendet Transport Layer Security (TLS), um die Daten während der Übertragung vor Abhören und Manipulation zu schützen.
-* **HTTPS** ist besonders wichtig für Web Applikationen, die sensible Daten übertragen, wie z.B. Online-Banking oder E-Commerce-Websites.
-* Die Verwendung von HTTPS ist heute Standard und wird von den meisten modernen Webbrowsern und Webservern unterstützt und aktiv gefordert.
-* TLS (Transport Layer Security) ist der Nachfolger von SSL (Secure Sockets Layer), SSL wird heute nicht mehr verwendet.
-* Das Thema HTTPS und TLS wird im Kapitel "Web Application Security" tiefgehender behandelt.
+:::tip Zum Nachschlagen
+* [MDN: DNS](https://developer.mozilla.org/en-US/docs/Glossary/DNS)
+* [MDN: What is a domain name?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name)
+:::
+
+## 4. IP und TCP: Pakete zuverlässig zustellen
+
+Mit der IP-Adresse weiß der Browser, wohin die Daten sollen. Wie sie dort ankommen, beschreibt das **TCP/IP-Modell** (Transmission Control Protocol/Internet Protocol) in vier Schichten. Jede Schicht beantwortet eine Frage und nutzt nur die Schicht direkt darunter:
+
+| Schicht | Frage | Beispiele |
+|---|---|---|
+| 4. Anwendung | Was wollen Client und Server voneinander? | HTTP, DNS, SMTP (Simple Mail Transfer Protocol) |
+| 3. Transport | Kommen alle Daten vollständig und in der richtigen Reihenfolge an? | TCP, UDP (User Datagram Protocol) |
+| 2. Internet | Wie findet ein Paket über viele Zwischenstationen zum Ziel? | IP |
+| 1. Netzzugang | Wie werden Bits über Kabel oder Funk übertragen? | Ethernet, WLAN |
+
+Deshalb funktioniert dieselbe Webseite im WLAN wie am Kabel: Nur die unterste Schicht ist eine andere. Daneben gibt es das OSI-Modell (Open Systems Interconnection) der ISO (International Organization for Standardization) mit sieben Schichten, das du im Modul „Rechnernetze“ genauer kennenlernst.
+
+**IP** (Internet Protocol) zerlegt Daten in **Pakete**, die Absender- und Zieladresse tragen. Router reichen jedes Paket Station für Station weiter. IP verspricht dabei nichts: Pakete können verloren gehen, doppelt oder in falscher Reihenfolge ankommen.
+
+* **IPv4** (IP Version 4) nutzt 32 Bit, geschrieben als vier Zahlen von 0 bis 255, etwa `203.0.113.10`. Das ergibt rund 4,3 Milliarden Adressen, und die sind vergeben.
+* **IPv6** (IP Version 6) nutzt 128 Bit, geschrieben in Hexadezimal, etwa `2001:db8::10`. Damit gibt es Adressen im Überfluss, die Umstellung läuft seit Jahren.
+* **Private Adressen und NAT**: Geräte im Heimnetz bekommen private Adressen wie `192.168.1.100`, die im Internet nicht gelten. Der Router übersetzt sie per **NAT** (Network Address Translation) auf seine eine öffentliche Adresse. Dein Laptop ist darum von außen nicht direkt erreichbar. Ein Server, den andere aufrufen sollen, braucht eine öffentliche Adresse (→ Kapitel 7).
+
+**TCP** (Transmission Control Protocol) macht aus den unzuverlässigen Paketen einen verlässlichen Datenstrom. Vor dem Senden bauen Client und Server per **Handshake** eine Verbindung auf. Danach trägt jedes Paket eine **Sequenznummer**, an der der Empfänger die richtige Reihenfolge erkennt. Mit einem **ACK** (Acknowledgement, Bestätigung) meldet er zurück, bis zu welcher Nummer er alles lückenlos erhalten hat. Bleibt eine Bestätigung aus, sendet der Sender das fehlende Paket erneut:
+
+```
+    Sender                              Empfänger
+    │                                       │
+    │  Paket 1 (Seq 1, „Hallo“)             │
+    ├──────────────────────────────────────▶│  ✓ empfangen
+    │◀──────────────────────────────────────┤
+    │       ACK 1: „habe alles bis 1“       │
+    │                                       │
+    │  Paket 2 (Seq 2, „ Welt“)             │
+    ├────────────────────✗ verloren         │
+    │                                       │
+    │  Paket 3 (Seq 3, „!“)                 │
+    ├──────────────────────────────────────▶│  ✓ empfangen, 2 fehlt!
+    │◀──────────────────────────────────────┤
+    │     ACK 1: „habe weiter nur bis 1“    │
+    │                                       │
+    │  Paket 2 (Seq 2, erneut gesendet)     │
+    ├──────────────────────────────────────▶│  ✓ vollständig
+    │◀──────────────────────────────────────┤
+    │       ACK 3: „habe alles bis 3“       │
+
+    Ergebnis beim Empfänger: „Hallo Welt!“ in richtiger Reihenfolge
+```
+
+Paket 3 kommt vor Paket 2 an, trotzdem setzt der Empfänger die Daten anhand der Sequenznummern richtig zusammen. Das Programm, das die Daten liest, merkt von Verlust und Umsortierung nichts.
+
+Über die **Portnummer** erreicht TCP auf einem Rechner das richtige Programm, deshalb steht der Port auch in der URL. Für Anwendungen, bei denen Tempo wichtiger ist als Vollständigkeit, etwa Videotelefonie, gibt es **UDP** ohne diese Garantien.
+
+Bei `https` kommt auf die TCP-Verbindung noch **TLS** (Transport Layer Security). TLS verschlüsselt die Verbindung und prüft per Zertifikat, dass du wirklich mit `bibliothek.example` sprichst. **HTTPS** (Hypertext Transfer Protocol Secure) ist also HTTP über TLS und heute der Standard. Wie das genau funktioniert, behandelt Kapitel 6.2.
+
+:::tip Zum Nachschlagen
+* [MDN: IP Address](https://developer.mozilla.org/en-US/docs/Glossary/IP_Address)
+* [MDN: TCP](https://developer.mozilla.org/en-US/docs/Glossary/TCP)
+* [MDN: TCP handshake](https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake)
+* [MDN: TLS](https://developer.mozilla.org/en-US/docs/Glossary/TLS)
+:::
+
+## 5. HTTP: Anfrage und Antwort
+
+Jetzt steht die Verbindung, und der Browser kann sagen, was er will. Dafür gibt es **HTTP** (Hypertext Transfer Protocol). Das Prinzip ist einfach: Der Client schickt eine **Anfrage** (Request), der Server schickt genau eine **Antwort** (Response). Ein Server meldet sich nie von sich aus.
+
+Unser Request sieht so aus, wenn er die Bibliotheks-API nach Daten im Format JSON (JavaScript Object Notation) fragt:
+
+```http
+GET /books/123 HTTP/1.1
+Host: bibliothek.example
+Accept: application/json
+```
+
+Und das ist die Antwort:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 64
+
+{"id": 123, "title": "Der Hobbit", "author": "J. R. R. Tolkien"}
+```
+
+Beide Nachrichten haben denselben Aufbau:
+
+* **Startzeile**: in der Anfrage **Methode**, Pfad und Version, in der Antwort Version, **Statuscode** und Statustext.
+* **Header**: Metadaten als `Name: Wert`, eine Zeile pro Header.
+* **Leerzeile**: trennt die Header vom Inhalt.
+* **Body**: der eigentliche Inhalt, optional. Eine GET-Anfrage hat keinen, die Antwort enthält hier das Buch.
+
+Methode, Statuscode und Header schauen wir uns in den nächsten Abschnitten an. Vorher noch die wichtigste Eigenschaft: **HTTP ist zustandslos**. Jede Anfrage steht für sich, der Server erinnert sich nicht an frühere. Wie eine Webseite trotzdem weiß, dass du eingeloggt bist, zeigt Abschnitt 9.
+
+:::info HTTP/2 und HTTP/3
+Die Beispiele zeigen HTTP/1.1, weil man es als Text lesen kann. Die neueren Versionen HTTP/2 und HTTP/3 übertragen die Nachrichten binär und schneller, Methoden, Statuscodes und Header bleiben aber dieselben.
+:::
 
 :::info Übung "HTTP von Hand"
 
-An dieser Stelle ergibt es Sinn, die Übung [HTTP von Hand](/uebungen/grundbausteine-des-internets/1-http-von-hand) durchzuführen, um HTTP praktisch zu erleben und ein besseres Verständnis für die Funktionsweise zu entwickeln,
-bevor die Details von HTTP im nächsten Abschnitt behandelt werden.
+An dieser Stelle ergibt es Sinn, die Übung [HTTP von Hand](/uebungen/grundbausteine-des-internets/1-http-von-hand) durchzuführen. Dort schreibst du Requests selbst und siehst, wie der Server antwortet, bevor wir Methoden, Statuscodes und Header genauer betrachten.
 
 :::
 
-## 2. HTTP im Detail
+:::tip Zum Nachschlagen
+* [MDN: An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview)
+* [MDN: HTTP messages](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages)
+:::
 
-* HTTP funktioniert nach einem klaren **zustandslosen Prinzip**:
-* **Request**: Der Client sendet eine Anfrage an den Server.
-* **Response**: Der Server verarbeitet die Anfrage und sendet eine Antwort zurück.
+## 6. Methoden: Was soll mit der Ressource passieren?
 
-* Eine HTTP-Anfrage besteht aus:
-    * **Methode**: Gibt die Art der Anfrage an (z.B. GET, POST, PUT, DELETE).
-    * **URL**: Die Adresse der angeforderten Ressource.
-    * **HTTP-Version**: Gibt die verwendete Version des HTTP-Protokolls an (z.B. HTTP/1.1).
-    * **Header**: Zusätzliche Informationen über die Anfrage (z.B. Content-Type, User-Agent).
-    * **Cookies**: Kleine Datenpakete (Key-Value-Paare), die im Browser gespeichert werden können und im `Cookie` Header automatisch an den Server geschickt werden.
-    * **Body**: Nur bei POST- oder PUT-Anfragen enthalten, enthält die zu sendenden Daten.
+Die **Methode** sagt, was der Client mit der Ressource vorhat. Wichtiger als die Liste der Methoden sind zwei Eigenschaften, denn sie entscheiden, wie Browser, Caches und Clients mit einer Anfrage umgehen dürfen:
 
-* Eine HTTP-Antwort besteht aus:
-    * **HTTP-Version**: Gibt die verwendete Version des HTTP-Protokolls an (z.B. HTTP/1.1).
-    * **Statuscode**: Ein dreistelliger Code, der den Erfolg oder Misserfolg der Anfrage anzeigt (z.B. 200 für Erfolg, 404 für nicht gefunden).
-    * **Statusnachricht**: Eine kurze Beschreibung des Statuscodes.
-    * **Header**: Zusätzliche Informationen über die Antwort (z.B. Content-Type, Content-Length).
-    * **Body**: Enthält die angeforderten Daten (z.B. HTML-Dokument, JSON-Daten).
+* **Sicher** (safe): Die Anfrage verändert nichts auf dem Server, sie liest nur. Browser, Suchmaschinen und Caches dürfen sichere Anfragen jederzeit von sich aus senden, etwa um Seiten vorzuladen.
+* **Idempotent**: Ob die Anfrage einmal oder mehrmals ankommt, der Zustand auf dem Server ist danach derselbe. Die Antwort darf sich unterscheiden: Ein zweites DELETE auf ein schon gelöschtes Buch liefert `404 Not Found`, das Buch ist aber in beiden Fällen weg. Idempotente Anfragen darf ein Client nach einem Verbindungsabbruch gefahrlos wiederholen.
 
-### HTTP Methoden
+| Methode | Zweck | sicher | idempotent | Body in der Anfrage |
+|---|---|---|---|---|
+| `GET` | lesen | ✅ | ✅ | nein |
+| `POST` | anlegen oder eine Aktion auslösen | ❌ | ❌ | ja |
+| `PUT` | vollständig ersetzen | ❌ | ✅ | ja |
+| `PATCH` | einzelne Felder ändern | ❌ | ❌ | ja |
+| `DELETE` | löschen | ❌ | ✅ | in der Regel nein |
+| `QUERY` | komplexe Abfrage mit Kriterien im Body | ✅ | ✅ | ja |
 
-* Die wichtigsten HTTP-Methoden in der Praxis sind:
-    * **GET**: Fordert eine Ressource an (z.B. eine Webseite).
-        * **Daten abrufen**: Wird verwendet, um Daten vom Server abzurufen.
-        * **Kein Body**: Keine Daten im Body der Anfrage, da es sich um eine reine Abfrage handelt.
-        * Die Antwort enthält die angeforderten Daten im Response Body.
-        * **Idempotent & Safe**: GET-Anfragen sollten idempotent sein, d.h. sie sollten keine Seiteneffekte haben und mehrfaches Ausführen sollte stets die gleiche Antwort liefern, solange die Resource sich nicht (durch andere Requests) verändert hat.
-    * **POST**: Sendet Daten an den Server (z.B. Formulardaten).
-        * **Daten erstellen**: Wird verwendet, um Daten zu erstellen oder zu aktualisieren.
-        * **Mit Body**: Kann Daten im Body der Anfrage enthalten, die an den Server gesendet werden.
-    * **PUT**: Aktualisiert eine Ressource auf dem Server.
-        * **Vollständig ersetzen**: Wird verwendet, um eine Ressource vollständig zu ersetzen.
-        * Kann Daten im Body der Anfrage enthalten, die die aktualisierte Ressource darstellen.
-    * **PATCH**: Aktualisiert teilweise eine Ressource auf dem Server.
-        * **Teilweise aktualisieren**: Wird verwendet, um eine Ressource teilweise zu aktualisieren.
-        * Kann Daten im Body der Anfrage enthalten, die die Änderungen an der Ressource darstellen.
-    * **DELETE**: Löscht eine Ressource auf dem Server.
-        * **Ressource löschen**: Wird verwendet, um eine Ressource zu löschen.
-        * **Kein Body**: Keine Daten im Body der Anfrage, da es sich um eine Löschoperation handelt.
-  * Weitere HTTP-Methoden, die in der Praxis häufig beobachtet werden, sind:
-    * **HEAD**: Fordert nur die Header einer Ressource an, ohne den Body.
-        * Wird verwendet, um Metadaten über eine Ressource abzurufen.
-        * Nützlich, um Informationen wie den Content-Type oder die Last-Modified-Zeit zu erhalten, ohne die gesamte Ressource herunterzuladen.
-        * In der Praxis wird HEAD oft nicht manuell verwendet, sondern von Browsern oder Caches automatisch genutzt, um Informationen über Ressourcen zu erhalten.
-    * **OPTIONS**: Fordert die unterstützten HTTP-Methoden und -Header für eine Ressource an.
-        * Wird verwendet, um herauszufinden, welche HTTP-Methoden und -Header für eine bestimmte Ressource unterstützt werden.
-        * Nützlich für CORS (Cross-Origin Resource Sharing) Anfragen, um zu überprüfen, ob eine Ressource von einer anderen Domain aus zugänglich ist.
-        * Kann auch verwendet werden, um die Serverkonfiguration zu überprüfen.
-        * In der Praxis wird OPTIONS oft von Browsern oder Caches automatisch genutzt, um Informationen über Ressourcen zu erhalten.
+PATCH ist nur dann idempotent, wenn die Änderung es ist: „Setze den Titel auf X“ kann man beliebig oft ausführen, „Erhöhe den Bestand um 1“ nicht.
 
-### HTTP Status Codes und Statusnachrichten
+Daraus folgt eine Regel, die du nie brechen solltest: **Ändere mit GET keine Daten.** Ein Link wie `GET /books/123/delete` löscht das Buch, sobald ein Crawler oder ein Vorlade-Mechanismus ihm folgt.
 
-* HTTP-Statuscodes sind dreistellige Codes, die den Erfolg oder Misserfolg einer HTTP-Anfrage anzeigen.
-* Sie sind in fünf Klassen unterteilt:
+**QUERY** ist seit 2026 standardisiert und für Suchanfragen gedacht, die zu groß oder zu verschachtelt für die URL sind, etwa `QUERY /books` mit den Filterkriterien als JSON im Body. Bisher wich man dafür auf POST aus und verlor damit die Eigenschaften sicher und idempotent. Bis Frameworks und Caches QUERY breit unterstützen, bleibt GET mit Query-Parametern der Normalfall.
 
-<Table>
-    <TableHeader>
-        <TableColumn>Status Codes</TableColumn>
-        <TableColumn>Nutshell</TableColumn>
-        <TableColumn>Beschreibung</TableColumn>
-        <TableColumn>Beispiel</TableColumn>
-    </TableHeader>
-    <TableBody>
-        <TableRow>
-            <TableCell>
-                <InlineCode>1xx</InlineCode>
-            </TableCell>
+:::tip Zum Nachschlagen
+* [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) mit weiteren Methoden wie `HEAD` und `OPTIONS`
+* [MDN: QUERY](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/QUERY)
+* [MDN: Safe](https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP)
+* [MDN: Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent)
+:::
 
-            <TableCell>
-                <Text>Go on</Text>
-            </TableCell>
-            <TableCell>
-                <Text>Informative Antworten, die den Fortschritt der Anfrage anzeigen.</Text>
-            </TableCell>
-            <TableCell>
-                <Text>**100 Continue** - Der Client kann mit der Anfrage fortfahren.</Text>
-            </TableCell>
-        </TableRow>
+## 7. Statuscodes: Die erste Ziffer zählt
 
-        <TableRow>
-            <TableCell>
-                <InlineCode>2xx</InlineCode>
-            </TableCell>
+Der **Statuscode** sagt, wie die Anfrage ausgegangen ist. Es gibt Dutzende Codes, aber die erste Ziffer verrät immer die **Klasse**. So kann ein Client auch auf einen Code sinnvoll reagieren, den er nicht kennt.
 
-            <TableCell>
-                <Text>Success</Text>
-            </TableCell>
-            <TableCell>
-                <Text>Antworten auf erfolgreiche Anfragen.</Text>
-            </TableCell>
-            <TableCell>
-                <div><Text>**200 OK** - Die Anfrage war erfolgreich und die Antwort enthält die angeforderten Daten.</Text></div>
-                <div><Text>**201 Created** - Die Anfrage wurde erfolgreich verarbeitet und eine neue Ressource wurde erstellt.</Text></div>
-            </TableCell>
-        </TableRow>
+| Klasse | Kurz gesagt | Bedeutung | Typische Beispiele |
+|---|---|---|---|
+| `1xx` | Go on | Zwischenmeldung, die Anfrage läuft noch | `100 Continue` |
+| `2xx` | Success | Die Anfrage war erfolgreich | `200 OK`, `201 Created`, `204 No Content` |
+| `3xx` | Go away | Die Ressource liegt woanders, das Ziel steht im Header `Location` | `301 Moved Permanently`, `302 Found` |
+| `4xx` | You fucked up | Der Client hat einen Fehler gemacht | `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found` |
+| `5xx` | I fucked up | Der Server hat einen Fehler gemacht | `500 Internal Server Error`, `503 Service Unavailable` |
 
-        <TableRow>
-            <TableCell>
-                <InlineCode>3xx</InlineCode>
-            </TableCell>
+Der Unterschied zwischen 4xx und 5xx ist praktisch wichtig. Bei einem **4xx** hilft es nichts, dieselbe Anfrage noch einmal zu schicken, der Client muss sie ändern. Bei einem **5xx** kann ein späterer Versuch klappen. Zwei Codes verwechselt man leicht: `401` heißt „Ich weiß nicht, wer du bist“, `403` heißt „Ich weiß, wer du bist, aber du darfst das nicht“ (→ Kapitel 6.3).
 
-            <TableCell>
-                <Text>Go away</Text>
-            </TableCell>
-            <TableCell>
-                <Text>Weiterleitungen, die den Client anweisen, eine andere URL zu verwenden.</Text>
-            </TableCell>
-            <TableCell>
-                <div><Text>**301 Moved Permanently** - Die angeforderte Ressource wurde dauerhaft verschoben.</Text></div>
-                <div><Text>**302 Found** - Die angeforderte Ressource wurde vorübergehend verschoben.</Text></div>
-            </TableCell>
-        </TableRow>
+:::tip Zum Nachschlagen
+* [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+:::
 
-        <TableRow>
-            <TableCell>
-                <InlineCode>4xx</InlineCode>
-            </TableCell>
+## 8. Header: Metadaten zur Nachricht
 
-            <TableCell>
-                <Text>You fucked up</Text>
-            </TableCell>
-            <TableCell>
-                <Text>Codes, die auf einen Fehler des Clients hinweisen.</Text>
-            </TableCell>
-            <TableCell>
-                <div><Text>**400 Bad Request** - Die Anfrage war ungültig oder konnte nicht verstanden werden.</Text></div>
-                <div><Text>**404 Not Found** - Die angeforderte Ressource wurde nicht gefunden.</Text></div>
-            </TableCell>
-        </TableRow>
+**Header** beschreiben die Nachricht, nicht ihren Inhalt: Wer fragt, in welchem Format kommt der Body, darf die Antwort zwischengespeichert werden? Jeder Header ist ein Paar aus Name und Wert. Groß- und Kleinschreibung der Namen spielt keine Rolle, und die Reihenfolge ist egal.
 
-        <TableRow>
-            <TableCell>
-                <InlineCode>5xx</InlineCode>
-            </TableCell>
+Das wichtigste Paar ist **`Content-Type`** und **`Accept`**. Beide verwenden **MIME-Types** (Multipurpose Internet Mail Extensions), die ursprünglich aus der E-Mail stammen. Ein MIME-Type hat die Form `typ/subtyp`, optional mit Parameter:
 
-            <TableCell>
-                <Text>I fucked up</Text>
-            </TableCell>
-            <TableCell>
-                <Text>Codes, die auf einen Fehler des Servers hinweisen.</Text>
-            </TableCell>
-            <TableCell>
-                <div><Text>**500 Internal Server Error** - Ein unerwarteter Fehler ist auf dem Server aufgetreten.</Text></div>
-                <div><Text>**503 Service Unavailable** - Der Server ist vorübergehend nicht verfügbar.</Text></div>
-            </TableCell>
-        </TableRow>
-    </TableBody>
-</Table>
+* `text/html; charset=utf-8` für eine Webseite
+* `application/json` für Daten einer API
+* `image/png` für ein Bild
+* `multipart/form-data` für ein Formular mit Datei-Upload
 
-### HTTP Header
+`Content-Type` sagt, in welchem Format der Body **dieser** Nachricht vorliegt. Mit `Accept` nennt der Client, welche Formate er in der Antwort verarbeiten kann. Der Server wählt daraus eines und meldet es per `Content-Type` zurück. Dieses Aushandeln heißt **Content Negotiation**. Eine Gewichtung mit `q` drückt Vorlieben aus: `Accept: application/json, text/html;q=0.8` bevorzugt JSON und nimmt notfalls HTML (Hypertext Markup Language).
 
-* **Metadaten**: Header sind Metadaten einer HTTP-Anfrage oder -Antwort.
-* **Zusatzinformationen**: Sie begleiten den eigentlichen Inhalt (Body) und liefern Zusatzinformationen, z.B:
-    * Wer sendet die Anfrage?
-    * Welches Format hat der Inhalt?
-    * Welche Caching Regeln gelten?
-* **Key-Value-Paare**: Jeder Header ist ein Key-Value-Paar, das durch einen Doppelpunkt getrennt ist.
-* Header sind case-insensitive (technisch), aber Konvention ist `My-Header-Name`
-* **Reihenfolge egal**: Reihenfolge der Header ist nicht relevant.
-* Klassische Request-Header:
-    * `Host`: Ziel-Hostname (z.B. www.example.com)
-    * `User-Agent`: Informationen über den Client (z.B. Browser, Betriebssystem)
-    * `Accept`: Akzeptierte Antwortformate (z.B. `application/json`, `text/html`, siehe MIME-Typen)
-    * `Authorization`: Authentifizierungsinformationen (z.B. Token, Basic Auth)
-    * `Cookie`: Enthält Cookies, die an den Server gesendet werden (siehe Cookies)
-* Klassische Response-Header:
-    * `Content-Type`: Format des Inhalts (z.B. `text/html`, `application/json`)
-    * `Content-Length`: Länge des Inhalts in Bytes
-    * `Cache-Control`: Caching-Regeln für die Antwort
-    * `Location`: Bei Weiterleitungen (3xx) die neue URL, zu der der Client umgeleitet werden soll
-    * `Set-Cookie`: Setzt Cookies für den Client (siehe Cookies)
+Einige weitere Header begegnen dir ständig:
 
-### HTTP Cookies
+| Header | Richtung | Wofür |
+|---|---|---|
+| `Host` | Anfrage | welcher Host gemeint ist, denn hinter einer IP-Adresse können viele Websites liegen |
+| `Authorization` | Anfrage | Zugangsdaten, etwa ein Token (→ Kapitel 4.6) |
+| `Location` | Antwort | Ziel einer Weiterleitung oder URL einer neu angelegten Ressource |
+| `Cache-Control` | Antwort | ob und wie lange die Antwort zwischengespeichert werden darf |
+| `Set-Cookie`, `Cookie` | beide | Zustand über mehrere Anfragen (→ Abschnitt 9) |
 
-* **Zustandsverwaltung**: Der Server kann den Client anweisen, sich bestimmte Informationen zu merken, die bei zukünftigen Anfragen automatisch mitgesendet werden sollen.
-* **Set-Cookie Header**: Dies geschieht über den `Set-Cookie` Header in der HTTP-Antwort.
-* Seltener kann auch der Client selbst Cookies setzen, die dann bei zukünftigen Anfragen an den Server gesendet werden.
-* **Cookie Header**: Der Client speichert diese Informationen und sendet diese zukünftig im `Cookie` Header bei Anfragen an den "gleichen" Host.
-* Häufige Einsatzzwecke:
-    * **Session-Management** (Login-Status, Warenkorb, Nutzer-ID, Access-Tokens)
-    * **Personalisierung** (Spracheinstellungen, Nutzerpräferenzen)
-    * **Tracking** (Analyse von Nutzerverhalten, Werbung)
-* Unterschiede zu (anderen) Headern
-    * **Automatisch**: Cookies werden automatisch an den Host geschickt. Dies geschieht, ohne dass diese explizit im Request definiert werden müssen.
-    * **Persistent**: Cookies sind persistent, d.h. sie können über mehrere Sitzungen hinweg gespeichert werden.
-    * **Attribute**: Cookies können zusätzliche Attribute haben, die ihr Verhalten steuern, z.B. `HttpOnly`, `Secure`, `SameSite`.
-    * **Sicherheit**: Cookies können sicherer sein, da bspw. `HttpOnly` verhindert, dass JavaScript auf den Cookie zugreifen kann, was XSS-Angriffe erschwert.
+:::tip Zum Nachschlagen
+* [MDN: HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers)
+* [MDN: MIME types](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types)
+* [MDN: Content negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation)
+* [IANA (Internet Assigned Numbers Authority): Liste aller Media Types](https://www.iana.org/assignments/media-types/media-types.xhtml)
+:::
+
+## 9. Cookies: Zustand über ein zustandsloses Protokoll
+
+Wenn HTTP sich nichts merkt, wie bleibt man dann eingeloggt? Die Antwort sind **Cookies**. Der Server gibt dem Browser per `Set-Cookie` einen Wert mit. Der Browser speichert ihn und schickt ihn bei jeder folgenden Anfrage an denselben Host **automatisch** im Header `Cookie` mit.
+
+Beim Login in der Bibliothek sieht das so aus:
+
+```http
+POST /api/login HTTP/1.1
+Host: bibliothek.example
+Content-Type: application/json
+
+{"username": "max.mustermann", "password": "geheim123"}
+```
+
+```http
+HTTP/1.1 204 No Content
+Set-Cookie: session=xyz789; Path=/; HttpOnly; Secure; SameSite=Lax
+```
+
+Jede weitere Anfrage trägt den Cookie, ohne dass jemand ihn ausdrücklich angeben muss:
+
+```http
+GET /api/me HTTP/1.1
+Host: bibliothek.example
+Cookie: session=xyz789
+```
+
+Der Server erkennt an `session=xyz789`, zu welcher Sitzung die Anfrage gehört. Wie er die Sitzung dazu speichert, zeigt Kapitel 4.6. Neben dem Login nutzen Websites Cookies für Einstellungen wie die Sprache und für Tracking.
+
+Ein paar Attribute steuern den **Lebenszyklus** eines Cookies:
+
+* **Lebensdauer**: Ohne `Expires` oder `Max-Age` ist es ein **Session-Cookie**, der mit dem Schließen des Browsers verschwindet. Mit einer Angabe bleibt er bis zum Ablauf gespeichert.
+* **Geltungsbereich**: `Path` begrenzt den Cookie auf einen Pfad. Ohne `Domain` gilt er nur für genau den Host, der ihn gesetzt hat. Mit `Domain` gilt er auch für dessen Subdomains.
+
+Weil ein Session-Cookie so viel wert ist wie ein Passwort, sind drei Attribute **sicherheitsrelevant**:
+
+* **`HttpOnly`**: JavaScript kann den Cookie nicht lesen. Schleust ein Angreifer Skriptcode in die Seite ein, kann er die Sitzung nicht einfach auslesen (→ Kapitel 6.4, Cross-Site Scripting, kurz XSS).
+* **`Secure`**: Der Browser schickt den Cookie nur über HTTPS, nie im Klartext.
+* **`SameSite`**: Legt fest, ob der Cookie mitgeht, wenn eine **andere** Website die Anfrage auslöst. Bei `Strict` nie, bei `Lax` nur, wenn du über einen Link zur Seite navigierst, bei `None` immer, dann aber nur zusammen mit `Secure`. Das schützt vor gefälschten Anfragen fremder Seiten (→ Kapitel 6.4, Cross-Site Request Forgery, kurz CSRF).
 
 :::danger Sicherheit bei Cookies
-Cookies ohne `HttpOnly` und `Secure` Flags sind anfällig für XSS-Angriffe und Man-in-the-Middle-Attacken.
-Für Session-Cookies sollten **immer** `HttpOnly`, `Secure` und `SameSite=Strict` (oder `Lax`) gesetzt werden.
+Setze für Session-Cookies **immer** `HttpOnly`, `Secure` und `SameSite=Strict` oder `SameSite=Lax`. Ohne diese Attribute lässt sich eine Sitzung deutlich leichter stehlen oder missbrauchen.
 :::
 
-```
-           ┌─────────────┐                                   ┌─────────────┐
-           │             │   1. Request (ohne Cookie)        │             │
-           │   Client    │ ─────────────────────────────────>│   Server    │
-           │  (Browser)  │                                   │             │
-           │             │   2. Response + Set-Cookie        │             │
-           │      ┌──────│ <─────────────────────────────────│             │
-           │      │      │      Set-Cookie: session=abc123;  └─────────────┘
-           │      │      │      HttpOnly; Secure; SameSite=Strict
-           │   ┌──▼────┐ │
-           │   │Cookie │ │   3. Cookie gespeichert
-           │   │Store  │ │      im Browser
-           │   └───────┘ │
-           │             │   4. Zukünftige Requests          ┌─────────────┐
-           │             │      Cookie: session=abc123       │             │
-           │             │ ─────────────────────────────────>│   Server    │
-           │             │      (automatisch mitgesendet!)   │             │
-           └─────────────┘                                   └─────────────┘
-```
-
-* Technische Funktionsweise
-    * **Setzen** eines Cookies:
-        * **Serverseitig**: HTTP-Header `Set-Cookie: name=value; Path=/; HttpOnly; Secure; SameSite=Strict`
-        * **Clientseitig**: JavaScript `document.cookie = "name=value; Path=/; Secure; SameSite=strict";`
-        * Erklärung der Bestandteile:
-            * `name=value`: Name und Wert des Cookies
-            * `Path`: Der Pfad, für den das Cookie gültig ist (z.B. `/` für die gesamte Domain)
-            * `HttpOnly`: Das Cookie ist nur über HTTP(S) zugänglich, nicht über JavaScript
-            * `Secure`: Das Cookie wird nur über HTTPS-Verbindungen gesendet
-            * `SameSite`: Einschränkung, wie das Cookie bei Cross-Site-Anfragen gesendet wird (z.B. `Strict`, `Lax`, `None`, siehe Tabelle unten)
-    * **Senden** eines Cookies:
-        * **Automatisch**: Bei jeder Anfrage an den gleichen Host sendet der Browser den Cookie im `Cookie` Header mit.
-        * Beispiel: `Cookie: session=abc123; lang=de`
-    * **Lebensdauer**:
-        * **Session-Cookie** (ohne `Expires` oder `Max-Age`): Gültig bis zum Schließen des Browsers
-        * **Persistent-Cookie** (mit Ablaufdatum): Gültig bis zum angegebenen Datum oder der angegebenen Zeitspanne
-    * **Scope**:
-        * **Domain**: Das Cookie ist für die angegebene Domain und alle Subdomains gültig.
-        * **Path**: Das Cookie ist nur für den angegebenen Pfad und dessen Unterverzeichnisse gültig.
-
-<Table>
-    <TableHeader>
-        <TableColumn>SameSite Attribut</TableColumn>
-        <TableColumn>Verhalten</TableColumn>
-        <TableColumn>Beispiel: Cookie gesetzt auf `https://beispielseite.de`</TableColumn>
-        <TableColumn>Wird Cookie mitgesendet?</TableColumn>
-    </TableHeader>
-    <TableBody>
-        <TableRow>
-            <TableCell>
-                <InlineCode>Strict</InlineCode>
-            </TableCell>
-
-            <TableCell>
-                <Text>Nur bei echten Same-Site-Anfragen (gleiche registrierte Domain inkl. Subdomains). Keine Cross-Site-Requests, auch nicht bei Link-Klicks von einer anderen Site.</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>Benutzer ist auf `https://andere-seite.de` und klickt Link zu `https://beispielseite.de`</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>Nein</Text>
-            </TableCell>
-        </TableRow>
-
-
-        <TableRow>
-            <TableCell/>
-            <TableCell/>
-
-            <TableCell>
-                <div><Text>Benutzer ist auf `https://subdomain.beispielseite.de` und klickt Link zu `https://beispielseite.de`</Text></div>
-            </TableCell>
-
-            <TableCell>
-                <Text>Ja</Text>
-            </TableCell>
-        </TableRow>
-
-
-        <TableRow>
-            <TableCell>
-                <InlineCode>Lax</InlineCode>
-            </TableCell>
-
-            <TableCell>
-                <Text>Cookies werden bei Top-Level-Navigationen (Link-Klicks, Eingabe in Adresszeile) gesendet, aber nicht bei eingebetteten Cross-Site-Requests (Bilder, Skripte, iframes, POSTs).</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>Benutzer ist auf `https://andere-seite.de` und klickt Link zu `https://beispielseite.de`</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>Ja</Text>
-            </TableCell>
-        </TableRow>
-
-
-        <TableRow>
-            <TableCell/>
-            <TableCell/>
-
-            <TableCell>
-                <div><Text>`https://andere-seite.de` lädt ein Bild von `https://beispielseite.de`</Text></div>
-            </TableCell>
-
-            <TableCell>
-                <Text>Nein</Text>
-            </TableCell>
-        </TableRow>
-
-
-        <TableRow>
-            <TableCell>
-                <InlineCode>None</InlineCode>
-            </TableCell>
-
-            <TableCell>
-                <Text>Cookies werden immer gesendet, auch bei Cross-Site-Requests – muss aber mit Secure kombiniert werden (nur über HTTPS).</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>`https://andere-seite.de` lädt ein Bild von `https://beispielseite.de`</Text>
-            </TableCell>
-
-            <TableCell>
-                <Text>Ja</Text>
-            </TableCell>
-        </TableRow>
-
-
-        <TableRow>
-            <TableCell/>
-            <TableCell/>
-
-            <TableCell>
-                <div><Text>Benutzer ist auf `https://andere-seite.de` und klickt Link zu `https://beispielseite.de`</Text></div>
-            </TableCell>
-
-            <TableCell>
-                <Text>Ja</Text>
-            </TableCell>
-        </TableRow>
-    </TableBody>
-</Table>
-
-### Beispiel Anfrage und Antwort
-
-```http request
-POST /api/login HTTP/1.1
-Host: www.beispielseite.de
-User-Agent: Mozilla/5.0 (USS-Enterprise; starfleet-command/1701; Spock/LiveLongAndProsper)
-Content-Type: application/json
-Accept: application/json
-Content-Length: 65
-Cookie: session=abc123; lang=de
-
-{
-  "username": "max.mustermann",
-  "password": "geheim123"
-}
-```
-
-```http request
-HTTP/1.1 200 OK
-Date: Thu, 07 Aug 2025 14:10:00 GMT
-Server: Klingon-Warbird/1.7.01 (Qo'noS; disruptors-armed; cloaking-device=active)
-Content-Type: application/json
-Content-Length: 113
-Set-Cookie: session=xyz789; Path=/; HttpOnly; Secure; SameSite=Strict
-Set-Cookie: lang=de; Path=/; Max-Age=604800
-
-{
-  "status": "success",
-  "message": "Login erfolgreich",
-  "userId": 42,
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
-```
-
-## 3. URI und URL
-
-* **URI** (Uniform Resource Identifier)
-    * **Oberbegriff**: Oberbegriff für alles, was eine Ressource im Internet eindeutig identifiziert.
-    * Zwei Haupttypen:
-        * **URL** (Uniform Resource Locator): Gibt den Ort der Ressource an und enthält Protokoll, Host, Pfad und optional Abfrageparameter (z.B. `https://www.example.com/path/to/resource?query=param`).
-            * **Spezialfall**: URL ist also ein Spezialfall einer URI
-            * Jede URL ist eine URI, aber nicht jede URI ist eine URL.
-            * In der Praxis werden die Begriffe oft synonym verwendet, da URLs die am häufigsten verwendeten URIs sind.
-        * **URN** (Uniform Resource Name): Identifiziert eine Ressource durch einen Namen, ohne ihren Ort anzugeben (z.B. `urn:isbn:0451450523` ISBN für Bücher).
-            * Für dieses Modul irrelevant, daher nicht weiter behandelt.
-* Aufbau einer absoluten URL
-    * Ausführliches Beispiel: `scheme://user:password@host:port/path?query#fragment`
-    * **scheme**: Protokoll, das verwendet wird (z.B. `http`, `https`, `ftp`).
-    * **user:password**: _Optional_, für Authentifizierung, sieht man oft bei FTP- oder SSH-URLs, aber selten bei HTTP.
-    * **host**: Domain oder IP-Adresse des Servers (z.B. `www.example.com`).
-    * **port**: _Optional_, Portnummer, auf dem der Server lauscht (z.B. `:80` für HTTP, `:443` für HTTPS). Wenn nicht angegeben, wird der Standardport des Schemas verwendet.
-    * **path**: _Optional_, Pfad zur Ressource auf dem Server (z.B. `/path/to/resource`). Streng genommen optional. Standardverhalten ist vom Protokoll abhängig.
-    * **query**: _Optional_, Abfrageparameter, die zusätzliche Informationen über die Ressource liefern (z.B. `?query=param&another=value`).
-    * **fragment**: _Optional_, Anker oder Abschnitt innerhalb der Ressource (z.B. `#section1`), wird oft in HTML-Dokumenten verwendet, um auf bestimmte Abschnitte zu verweisen.
-* **Relative URI-Referenz**
-    * umgangssprachlich oft auch als relative URL bezeichnet
-    * **Kontextabhängig**: Eine relative URI-Referenz ist eine Adressangabe, die nicht alle Komponenten einer absoluten URL enthält, sondern vom Kontext (**Base-URL**) abhängig ist.
-    * Die Base-URL wird in der Regel bestimmt durch:
-        * die URL der aktuellen Seite, wenn die relative URI-Referenz in einem HTML-Dokument verwendet wird
-        * die URL des Servers, wenn die relative URI-Referenz in einer API-Anfrage verwendet wird
-        * Das `<base href="...">` Tag, das im `<head>` Bereich eines HTML-Dokuments verwendet werden kann, um die Base-URL für alle relativen URI-Referenzen im Dokument festzulegen.
-    * Beispiel:
-        * **Base-URL**: `https://www.example.com/`
-        * **Relative URI-Referenz**: `/path/to/resource`
-        * In diesem Fall würde die vollständige URL `https://www.example.com/path/to/resource` sein.
-* **Origin / Basis-URL**
-    * **Origin**: Die **Origin** ist die Kombination aus Protokoll, Host und Port einer URL.
-    * **CORS**: Sie wird verwendet, um Sicherheitsrichtlinien wie CORS (Cross-Origin Resource Sharing) zu implementieren.
-    * Beispiel: Für die URL `https://www.example.com:443/path/to/resource?query=param#section1` ist die Origin `https://www.example.com:443`.
-    * **Sicherheitsmechanismus**: Die Origin ist wichtig für Sicherheitsmechanismen, die den Zugriff auf Ressourcen von verschiedenen Ursprüngen (Origins) steuern.
-    * **Ohne Pfad**: Die Origin enthält keinen Pfad, keine Query-Parameter und keine Fragmente.
-    * Wenn man nicht gerade im Kontext von relativen URI-Referenzen ist, spricht man manchmal auch von Basis-URLs, wenn man die Kombination aus Origin plus Pfad meint.
-    * Diese Basis-URL enthält aber auch keine Query-Parameter und keine Fragmente
-
-## 4. MIME Types / Internet Media Types und Content Negotiation
-
-* **Strukturiert & kodiert**: Textbasierte Daten sind im Rahmen von digitaler Kommunikation in der Regel strukturiert und kodiert.
-* **Format austauschen**: Um diese Daten korrekt zu interpretieren, ist es wichtig, dass die Kommunikationsteilnehmer (Client und Server) austauschen, in welchem Format die Daten übertragen werden.
-* Dafür hat sich das Konzept der **MIME Types** (Multipurpose Internet Mail Extensions) etabliert.
-* **Ursprung E-Mail**: Dieser kommt ursprünglich aus der E-Mail-Welt, wurde aber später von HTTP übernommen.
-* Im Rahmen von HTTP spricht man auch von **Internet Media Types**.
-* Der Aufbau eines MIME Types funktioniert wie folgt:
-    * `type/subtype[; parameter]`
-    * `type` stellt den Haupttypen dar. Dieser kann einer der Folgenden sein: `text`, `image`, `audio`, `video`, `application`, `multipart`, `message`
-        * `text`: Textbasierte Daten
-        * `image`: Bilddateien
-        * `audio`: Audiodateien
-        * `video`: Videodateien
-        * `application`: Anwendungsdaten, die nicht in die anderen Kategorien passen (z.B. JSON, XML, PDF)
-        * `multipart`: Mehrteilige Nachrichten, die mehrere Teile enthalten (z.B. Formulardaten)
-        * `message`: Nachrichtenformate, die für die Übertragung von Nachrichten verwendet werden (z.B. E-Mails)
-    * `subtype` spezifiziert den genauen Typ innerhalb des Haupttyps (z.B. `html`, `json`, `jpeg`, `png`)
-        * Eine vollständige Liste würde sämtliche Rahmen sprengen.
-        * Eine vollständige Liste lässt sich bei der [Internet Assigned Numbers Authority (IANA)](https://www.iana.org/assignments/media-types/media-types.xhtml) finden.
-    * `parameter` ist optional und kann zusätzliche Informationen enthalten, z.B. `charset` für die Zeichencodierung bei Textdateien.
-    * Beispiele:
-        * text/plain; charset=UTF-8
-        * image/jpeg
-* **MIME Types im Rahmen von HTTP**
-    * **Datentyp kennzeichnen**: MIME Types werden in HTTP-Anfragen und -Antworten verwendet, um den Typ der gesendeten oder empfangenen Daten zu kennzeichnen.
-    * **Content-Type Header**: Um das Format der gesendeten Daten anzugeben, wird der MIME Type im `Content-Type` Header der HTTP-Anfrage oder -Antwort verwendet.
-        * Beispiel: `Content-Type: application/json`
-    * **Accept Header**: In HTTP-Anfragen kann außerdem im `Accept` Header angegeben werden, welche Formate der Client akzeptiert.
-        * Beispiel: `Accept: application/json, application/xml`
-        * Dies bedeutet, dass der Client JSON und XML akzeptiert, wobei JSON bevorzugt wird.
-    * **Content Negotiation**: Das Aushandeln, mit welchem `Content-Type` die Daten in der Antwort übertragen werden, wird als **Content Negotiation** bezeichnet.
-    * Content Negotiation ermöglicht es dem Client und Server, das am besten geeignete Format für die Kommunikation auszuhandeln.
-    * Der Client nennt seine Präferenzen im `Accept` Header, und der Server wählt die passende Repräsentation aus.
-
-
-## 5. REST
-
-* **REST** (Representational State Transfer) ist ein Architekturstil für die Gestaltung von verteilten Systemen, insbesondere Web APIs.
-* **Prinzipien**: Er beschreibt Prinzipien, wie man Ressourcen über das HTTP-Protokoll zugänglich macht und mit ihnen interagiert.
-* **Kernidee**: Statt eigene Protokolle oder komplexe Standards zu erfinden, nutzt REST konsequent die vorhandenen Mechanismen von HTTP (Methoden, URIs, Statuscodes, Header, ...).
-* Beispiel: Ein Dienst stellt eine Bibliothek dar.
-    * **Ressourcen**: Ressourcen sind Bücher, Autoren, Kategorien, ...
-    * **Eindeutige URI**: Jede Ressource hat eine eindeutige URI (z.B. `/books/123` für ein Buch mit der ID 123).
-    * **HTTP-Methoden**: Der Client kann über HTTP-Methoden (GET, POST, PUT, DELETE) auf diese Ressourcen zugreifen und sie manipulieren.
-        * Man kann das Buch ansehen (GET)
-        * ein neues Hinzufügen (POST)
-        * ein Bestehendes austauschen (PUT)
-        * oder es aus dem Regal nehmen (DELETE)
-
-:::info Übung "REST Discovery"
-
-An dieser Stelle ergibt es Sinn, die Übung [REST Discovery](/uebungen/grundbausteine-des-internets/2-rest-discovery) durchzuführen,
-um ein Gefühl dafür zu erlangen, wie sich RESTful-APIs anfühlen.
-Dies ist insbesondere deshalb hilfreich, weil es dabei hilft, die folgenden theoretischen Konzepte besser zu verstehen und einzuordnen.
-
+:::tip Zum Nachschlagen
+* [MDN: Using HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
+* [MDN: Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) mit allen Attributen
 :::
 
+## 10. REST: Ressourcen statt Funktionen
 
-### Motivation und Einordnung
+Moderne Web-Applikationen bestehen aus mehreren Teilen: Frontend und Backend, Smartphone-App und Server, dazu andere Dienste. Sie sprechen über **APIs** (Application Programming Interfaces) miteinander. Eine API ist ein **Vertrag**: Solange beide Seiten ihn einhalten, können sie unabhängig voneinander weiterentwickelt werden.
 
-* **Mehrere Komponenten**: Web-Applikationen bestehen oft aus mehreren Komponenten (Frontend und Backend, App und Server, ...).
-* **Vertragliche Schnittstellen**: APIs sind die vertraglichen Schnittstellen, über die diese Komponenten miteinander kommunizieren.
-* **Unabhängige Entwicklung**: Vorteil: System können unabhängig voneinander entwickelt werden, solange der Vertrag (API) eingehalten wird.
-* **Früher SOAP**: Früher wurde oft SOAP (Simple Object Access Protocol) verwendet, ein XML-basiertes Protokoll, das entgegen des Versprechens im Namen komplex und schwergewichtig ist.
-* SOAP wird heute noch in spezifischen Anwendungsfällen verwendet, z.B. in Unternehmensumgebungen oder bei Legacy-Systemen
-* **Leichter & flexibler**: REST ist eine leichtere, flexiblere Alternative, die auf den bestehenden HTTP-Standards aufbaut.
-* **De-facto Standard**: Heute ist REST der de-facto Standard für Web APIs.
-* **Alternativen**: Neben REST und SOAP gibt es auch andere Architekturstile wie GraphQL, gRPC oder WebSockets, die in bestimmten Szenarien Vorteile bieten können.
-* REST ist jedoch am weitesten verbreitet und wird in den meisten modernen Webanwendungen verwendet
+Früher waren dafür schwergewichtige Protokolle wie SOAP (Simple Object Access Protocol) mit XML (Extensible Markup Language) verbreitet. Heute ist **REST** (Representational State Transfer) der De-facto-Standard. REST ist kein Protokoll, sondern ein **Architekturstil**. Seine Kernidee: Statt eigene Regeln zu erfinden, nutzt eine API konsequent, was HTTP schon mitbringt, also URLs, Methoden, Statuscodes und Header.
 
-### Grundprinzipien
+Der Unterschied zeigt sich am deutlichsten im Vergleich. Eine **funktionsorientierte** API (RPC, Remote Procedure Call) hat für jede Aktion eine eigene URL mit einem Verb darin:
 
-#### Ressourcenorientierung
-* **Alles ist Ressource**: Alles, was über die API zugänglich ist, wird als Ressource betrachtet.
-* **Eindeutige URIs**: Ressourcen sind eindeutig über URIs identifizierbar.
-    * Beispiel: `/books/123` für ein Buch mit der ID 123
-* In objektorientierten Programmiersprachen entspricht eine Ressource oft einem **Objekt**, auf denen **flexibel Methoden** definier- und aufrufbar sind
-* **Begrenzte Methoden**: In REST sind die Methoden auf die HTTP Methoden (`GET`, `POST`, ...) begrenzt.
-
-##### Funktionsorientierte APIs (RPC):
 ```
 POST /getUser?id=42
 POST /createUser
 POST /deleteUser?id=42
 ```
 
-* Verben (wie `get`, `create`, `delete`) werden in der URL verwendet, um die Aktion zu beschreiben
-* Jede Funktion ist eine eigene Schnittstelle für sich
-* Dadurch wird die API unübersichtlich und schwerer verständlich, da jede Funktion eine eigene URL hat
+Eine **ressourcenorientierte** API benennt mit der URL ein Ding, ein Nomen. Was damit geschehen soll, sagt die Methode:
 
-##### Ressourcenorientierte APIs (REST):
 ```
-GET /users/42
-POST /users
+GET    /users/42
+POST   /users
 DELETE /users/42
 ```
 
-* Ressourcen werden über Nomen (wie `users`, `books`) identifiziert
-* In diesem Beispiel gibt es nur eine Ressource `users`, die verschiedene Aktionen unterstützt
-* Aktionen werden über die HTTP-Methoden (`GET`, `POST`, `DELETE`) definiert und nicht über den Pfad der URL
-* Dadurch wird die API konsistenter und leichter verständlich
-* Oft können REST-APIs "erraten" werden, weil die Methoden in der Regel den CRUD-Operationen (Create, Read, Update, Delete) entsprechen:
-    * `GET` für Lesen (Read)
-    * `POST` für Erstellen (Create)
-    * `PUT` oder `PATCH` für Aktualisieren (Update)
-    * `DELETE` für Löschen (Delete)
+Weil jede REST-API nach diesem Muster funktioniert, kannst du dich in einer fremden API oft schnell zurechtfinden. Dahinter stehen einige Grundprinzipien:
 
-#### Einheitliche Schnittstelle
+* **Ressourcen**: Alles, was die API anbietet, ist eine Ressource mit einer eindeutigen URI, etwa `/books/123`.
+* **Einheitliche Schnittstelle**: Methoden und Statuscodes bedeuten bei jeder Ressource dasselbe.
+* **Zustandslosigkeit**: Jede Anfrage enthält alles, was der Server zum Bearbeiten braucht, auch den Nachweis, wer fragt. Deshalb kann jede beliebige Server-Instanz antworten, und die Anwendung lässt sich auf viele Server verteilen (→ Kapitel 7).
+* **Repräsentationen**: Eine Ressource ist keine Datenbanktabelle. Der Client bekommt eine Darstellung von ihr, etwa als JSON oder HTML, ausgehandelt per Content Negotiation.
+* **Schichten**: Zwischen Client und Server können Proxys, Caches oder Load Balancer sitzen, ohne dass der Client es merkt.
 
-* **Gleichartige Interaktion**: Interaktion mit Ressourcen erfolgt immer gleichartig über HTTP Mechanismen.
-* **HTTP-Methoden**: HTTP-Methoden bestimmen die Art der Interaktion.
-* **Statuscodes**: Spezifizierte Statuscodes geben Rückmeldung über den Erfolg oder Misserfolg der Anfrage.
-* **Konsequenz**: Konsistenz, einfache Lernbarkeit.
+:::info Übung "REST Discovery"
 
-#### Zustandslosigkeit
+An dieser Stelle ergibt es Sinn, die Übung [REST Discovery](/uebungen/grundbausteine-des-internets/2-rest-discovery) durchzuführen. Du bekommst ein Gefühl dafür, wie sich eine REST-API anfühlt, und kannst die folgenden Entwurfsregeln besser einordnen.
 
-* **Alle Infos enthalten**: Jede Anfrage vom Client an den Server muss alle Informationen enthalten, die der Server benötigt, um die Anfrage zu verstehen und zu verarbeiten.
-* **Kein Zustand**: Der Server speichert keinen Zustand zwischen den Anfragen (außer die Ressourcen selbst).
-* **Skalierbarkeit**: Vorteil: Skalierbarkeit, weil der Server beliebig ausgetauscht/lastverteilt werden kann.
+:::
 
-#### Repräsentationen
+:::tip Zum Nachschlagen
+* [MDN: REST](https://developer.mozilla.org/en-US/docs/Glossary/REST)
+:::
 
-* **Verschiedene Formate**: Ressourcen sind nicht gleich Datenbank-Tabellen oder Objekte - sie können in verschiedenen Repräsentationen vorliegen (z.B. JSON, XML, HTML).
-* **Accept Header**: Der Client kann über den `Accept` Header angeben, welche Repräsentation er bevorzugt.
-* **Content-Type Header**: Der Server kann über den `Content-Type` Header angeben, in welchem Format die Antwort gesendet wird.
+:::info Jenseits von REST
+REST ist nicht die einzige Möglichkeit. GraphQL lässt den Client genau die Felder anfragen, die er braucht, gRPC ist auf schnelle Kommunikation zwischen Diensten ausgelegt, und WebSockets erlauben dem Server, von sich aus Nachrichten zu schicken. Für die meisten Web-APIs ist REST aber der Ausgangspunkt.
+:::
 
-#### Layered System (Schichtenarchitektur)
+## 11. Eine REST-API entwerfen
 
-* **Transparent**: Der Client muss nicht wissen, ob er direkt mit dem Server spricht oder über Proxy, Cache, Loader Balancer, o.Ä.
-* Durch die Zustandslosigkeit und Ressourcenorientierung funktionieren Load Balancing und Cache transparent
+So könnte die API unserer Bibliothek aussehen:
 
-### Ressourcenmodellierung
+| Anfrage | Bedeutung | Antwort bei Erfolg |
+|---|---|---|
+| `GET /books` | alle Bücher | `200 OK` |
+| `GET /books?author=42&sort=title` | Bücher eines Autors, nach Titel sortiert | `200 OK` |
+| `GET /books/123` | ein bestimmtes Buch | `200 OK` |
+| `POST /books` | ein neues Buch anlegen | `201 Created` mit `Location: /books/124` |
+| `PUT /books/123` | das Buch vollständig ersetzen | `200 OK` oder `204 No Content` |
+| `PATCH /books/123` | einzelne Felder ändern | `200 OK` oder `204 No Content` |
+| `DELETE /books/123` | das Buch löschen | `204 No Content` |
+| `GET /authors/42/books` | alle Bücher von Autor 42 | `200 OK` |
 
-* Was ist eine Ressource?
-    * **Fachliches Abbild**: Eine Ressource ist ein Abbild eines fachlichen Objekts oder Konzepts
-        * Beispiel: Ein Buch, ein Autor, eine Kategorie, ...
-    * **Nicht gleich DB-Tabelle**: Eine Ressource ist nicht gleiche eine Datenbank Tabelle, aber oft gibt es eine Nähe
-        * Beispiel: Eine Datenbank Tabelle `book` könnte die Ressource `books` repräsentieren
-    * **Kanonische URI**: Jede Ressource ist eindeutig über eine primäre ("offizielle", kanonische) URI identifizierbar
-        * Beispiel: `/books/123` für ein Buch mit der ID 123
-        * **Alternative URIs**: Ein Buch könnte auch über andere URIs erreichbar sein, z.B. `/books?title=Mein%20Buch` oder `/books/author/42`, aber die primäre URI ist immer die kanonische URI
-* **Nomen statt Verben**: Ressourcen werden über Nomen und nicht über Verben abgebildet
-    * ❌ `/getUser`
-    * ✅ `/users`
-* **Sammlungen vs. Einzelressourcen**: Man unterscheidet zwischen "Sammlungen" und "Einzelressourcen"
-    * **Plural**: Sammlungen werden immer im Plural benannt
-        * Beispiel: `/books` für eine Sammlung von Büchern
-    * **Identifier**: Einzelressourcen werden meistens über den Identifier der Ressource identifiziert
-        * Beispiel: `/books/123` für das Buch mit der ID 123
-* **Hierarchisch**: Ressourcen können hierarchisch strukturiert sein
-    * **Sub-Ressourcen**: Dabei spricht man von "Sub-Ressourcen"
-    * **Beziehungen**: Damit können bspw. Beziehungen zwischen Ressourcen abgebildet werden
-    * Beispiel: `/library/42/books/4` für das Buch mit der ID 4 in der Bibliothek mit der ID 42
-    * **Hypermedia**: Beziehungen können auch über Verlinkungen abgebildet werden (Hypermedia)
-        * Beispiel: `/books/123` könnte einen Link zu `/authors/42` enthalten, um den Autor des Buches anzuzeigen
-        * Am Rande erwähnt: Hypermedia und HATEOAS (Hypermedia as the Engine of Application State) sind Konzepte, die in RESTful APIs verwendet werden können, um Ressourcen dynamisch zu verknüpfen und den Client durch die API zu navigieren.
-* **Klar & konsistent**: Ressourcen werden klar, konsistent und lesbar benannt
-    * Beispiel: `/books`, `/authors`, `/categories`
-    * **Keine Abkürzungen**: Vermeidung von Abkürzungen, kryptischen IDs oder technischen Begriffen
-* **Versionierung**: Ressourcen können versioniert werden, um Änderungen an der API (dem Vertrag) zu ermöglichen
-    * Beispiel: `api/v1/books`, `api/v2/books`
-    * **URL-Versionierung**: Versionierung kann auch über Header oder Query-Parameter erfolgen, aber die URL-Versionierung ist am gebräuchlichsten
+Schief gehen kann auch etwas: `GET /books/999` liefert `404 Not Found`, ein `POST /books` mit ungültigen Daten `400 Bad Request`.
 
-### HTTP Methoden im Kontext von REST
+Aus der Tabelle lassen sich die wichtigsten Entwurfsregeln ablesen:
 
-* REST APIs definieren keine eigenen Methoden für Ressourcen, sondern nutzen die HTTP-Methoden
-* Die HTTP-Methoden werden verwendet, um die Aktionen auf den Ressourcen zu definieren
-* HTTP Methoden können `safe` oder `idempotent` sein
-    * `safe` bedeutet, dass die Methode keine Seiteneffekte hat, d.h. sie ändert den Zustand der Ressource nicht
-    * `idempotent` bedeutet, dass die Methode bei mehrfacher Ausführung das gleiche Ergebnis liefert, d.h. sie hat keine zusätzlichen Seiteneffekte
+* **Nomen im Plural für Sammlungen**, die ID (Identifikator) für ein einzelnes Element: `/books` und `/books/123`. Klare Namen ohne Abkürzungen.
+* **Filtern, Suchen, Sortieren und Blättern** über Query-Parameter auf der Sammlung, nicht über neue Pfade.
+* **Beziehungen** als Sub-Ressource wie `/authors/42/books` oder als Link in der Repräsentation, etwa ein Feld `"author": "/authors/42"` im Buch.
+* **Aktionen**, die in keine Methode passen, lassen sich als eigene Ressource modellieren: `POST /orders/123/cancellations` legt eine Stornierung an. Viele APIs erlauben sich hier pragmatisch einen Aktions-Endpunkt wie `POST /orders/123/cancel`. Beides ist verbreitet. Wichtig ist, dass solche Ausnahmen bewusst bleiben und die API nicht schleichend zu einer RPC-API wird.
+* **Fehler genauso einheitlich modellieren wie Erfolge.** Ein Statuscode allein hilft dem Client wenig, ein Body mit Details schon:
 
-* **GET**
-    * **Lesen**: Liest eine Ressource oder eine Sammlung von Ressourcen
-    * Das Aufrufen einer Ressource mit GET hat keine Seiteneffekte (`safe`)
-    * Beispiel: `GET /books` für eine Liste aller Bücher oder `GET /books/123` für ein bestimmtes Buch
-* **POST**
-    * **Erstellen**: Erstellt eine neue Ressource
-    * **Sammlung erweitern**: Wird oft verwendet, um eine Sammlung zu erweitern
-    * **Generelles Verb**: POST kann auch als "generelles" Verb verwendet werden, um eine Aktion auf einer Ressource auszuführen, die nicht durch GET, PUT, PATCH oder DELETE abgedeckt ist
-    * **REST-ig bleiben**: Wichtig: "REST-ig" bleiben; Es sollte stets in Ressourcen gedacht werden und nicht ins RPC-Denken abrutschen
-    * Man spricht dabei auch von "operation as resource"
-    * Beispiel:
-        * ❌ POST /orders/123/cancel
+```json
+{
+  "message": "Ungültige Anfrage",
+  "errors": [
+    { "field": "isbn", "type": "invalid_format", "message": "Die ISBN ist ungültig" }
+  ]
+}
+```
 
-        * ✅ Ressourcenorientiert modellieren:
-            * POST /orders/123/cancellations → erzeugt eine Cancellation-Ressource
-* **PUT**
-    * **Vollständig**: Aktualisiert eine Ressource vollständig (idempotent)
-    * **Gesamte Ressource ersetzen**: Ersetzt die gesamte Ressource durch die im Body der Anfrage gesendeten Daten
-    * Beispiel: `PUT /books/123` mit den neuen Daten für das Buch mit der ID 123
-* **PATCH**
-    * **Teilweise**: Aktualisiert eine Ressource teilweise
-    * **Bestimmte Felder**: Erlaubt es, nur bestimmte Felder der Ressource zu aktualisieren
-    * PATCH wird meistens idempotent implementiert
-        * kann als "setze Feld X auf Wert Y" verstanden werden: idempotent
-        * kann aber auch als "addiere Wert Y zu Feld X" verstanden werden: nicht idempotent
-    * Beispiel: `PATCH /books/123` mit den geänderten Feldern für das Buch mit der ID 123
-* **DELETE**
-    * **Löschen**: Löscht eine Ressource
-    * Wird meistens idempotent implementiert, d.h. das mehrfache Löschen derselben Ressource hat keine weiteren Auswirkungen
-    * Beispiel: `DELETE /books/123` für das Löschen des Buches mit der ID 123
+Weil eine API ein Vertrag ist, kann jede Änderung bestehende Clients brechen. Eine solche Änderung heißt **Breaking Change**:
 
-* Vollständiges Beispiel:
-    * **GET** `/books` → Liste aller Bücher
-    * **GET** `/books/123` → Details zum Buch mit der ID 123
-    * **POST** `/books` → Neues Buch erstellen
-    * **PUT** `/books/123` → Buch mit der ID 123 vollständig aktualisieren
-    * **PATCH** `/books/123` → Teilweise Aktualisierung des Buches mit der ID 123
-    * **DELETE** `/books/123` → Buch mit der ID 123 löschen
+| Änderung | Breaking Change? |
+|---|---|
+| neuen Endpunkt hinzufügen | ✅ nein |
+| neues Feld in der Antwort | ✅ nein |
+| neues optionales Feld in der Anfrage | ✅ nein |
+| neues Pflichtfeld in der Anfrage | ❌ ja |
+| Feld oder Endpunkt entfernen oder umbenennen | ❌ ja |
+| Format der Antwort ändern, etwa von JSON zu XML | ❌ ja |
 
-### Status Codes im Kontext von REST
+Lassen sich Breaking Changes nicht vermeiden, hilft **Versionierung** wie `/api/v1/books` und `/api/v2/books`, damit alte Clients weiterlaufen. Damit andere den Vertrag kennen, beschreibt man APIs maschinenlesbar mit **OpenAPI**. Aus einer OpenAPI-Datei entstehen automatisch Dokumentation und Client-Code, ein Beispiel ist die [API-Referenz von mittwald](https://developer.mittwald.de/docs/v2/reference/).
 
-* REST nutzt die HTTP-Statuscodes, um den Erfolg oder Misserfolg einer Anfrage anzuzeigen
-* Wie bereits gelernt, sind die HTTP-Statuscodes klar definiert und standardisiert
-* Deswegen ergeben sich kaum Ergänzungen zu dem Thema
-* Beispiele im Kontext von REST:
-    * `POST /users` → `201 Created` (Ressource erfolgreich erstellt)
-    * `GET /users/42` → `200 OK` (Ressource erfolgreich abgerufen)
-    * `PUT /users/42` → `200 OK` (Ressource erfolgreich aktualisiert) oder `204 No Content` (Ressource erfolgreich aktualisiert, aber keine Daten zurückgegeben)
-    * `DELETE /users/42` → `204 No Content` (Ressource erfolgreich gelöscht)
-    * `GET /users/999` → `404 Not Found` (Ressource nicht gefunden)
-    *  `POST /users` mit ungültigen Daten → `400 Bad Request` (Anfrage war ungültig)
+:::tip Zum Nachschlagen
+* [OpenAPI Initiative](https://www.openapis.org/)
+* [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) für die passenden Codes zu jeder Operation
+:::
 
-### Best Practices (für Einsteiger)
+## 12. Zusammenfassung
 
-* **APIs = Verträge**: APIs sind Verträge zwischen Client und Server
-    * **Leicht zu brechen**: Es ist sehr einfach bei der Entwicklung dieser API den Vertrag zu brechen
-    * Beispiele:
-        * ❌ Das Verschieben einer Ressource von `/users` nach `/people` ist ein Breaking Change
-        * ❌ Das Entfernen eines Endpunktes wie `/users/42` ist ein Breaking Change
-        * ❌ Das Ändern des Rückgabeformats von JSON zu XML ist ein Breaking Change
-        * ✅ Das Hinzufügen eines neuen Endpunktes wie `/users/42/friends` ist kein Breaking Change
-        * ✅ Das Hinzufügen eines neuen verpflichtenden Feldes in der Antwort von `/users/42` ist kein Breaking Change
-        * ❌ Das Hinzufügen eines neuen verpflichtendes Feldes in der Anfrage von `/users` ist ein Breaking Change
-        * ✅ Das Hinzufügen eines neuen optionalen Feldes in der Anfrage von `/users` ist kein Breaking Change
-    * **Breaking Changes vermeiden**: Breaking Changes sollten vermieden werden, da sie bestehende Clients brechen können und somit zu Laufzeitfehlern führen
-    * **Dokumentieren & kommunizieren**: Breaking Changes sollten immer gut dokumentiert und kommuniziert werden. Außerdem sollte den Clients genügend Zeit gegeben werden, um sich auf die Änderungen vorzubereiten.
-    * **Von Anfang an stabil**: Aufgrund dieses Aufwandes ist es empfehlenswert, APIs so zu gestalten, dass sie von Anfang an stabil sind und nicht ständig geändert werden müssen.
-    * **Leicht erweiterbar**: Außerdem sollten APIs so gestaltet werden, dass sie leicht erweiterbar sind, ohne dass bestehende Clients betroffen sind.
-    * **Versionierung**: Zu guter Letzt sollte immer eine Versionierung der API in Betracht gezogen werden, um Breaking Changes zu vermeiden und den Clients die Möglichkeit zu geben, auf eine stabile Version der API zuzugreifen.
-* Dokumentation
-    * **Dokumentation = A & O**: Eine gute Dokumentation ist das A und O für eine API
-    * **Vollständig**: Sie sollte alle Endpunkte, Parameter, Rückgabewerte und mögliche Fehlercodes beschreiben
-    * **OpenAPI**: Es gibt verschiedene Tools und Standards, um APIs zu dokumentieren, z.B. OpenAPI (früher Swagger) oder RAML
-    * In der Praxis wird oft OpenAPI verwendet, da es weit verbreitet ist und viele Tools unterstützt
-        * Beispiel: https://api.mittwald.de/v2/openapi.json
-    * **Maschinenlesbar**: OpenAPI ermöglicht es, die API in einem maschinenlesbaren Format zu beschreiben, das dann automatisch in eine lesbare Dokumentation umgewandelt werden kann
-        * Beispiel: https://api.mittwald.de/v2/docs
-        * Oder: https://developer.mittwald.de/docs/v2/reference
-* Zusätzliche Informationen bei Fehlern liefern
-    * **Detaillierte Fehlerinfos**: Bei Fehlern sollte die API so viel wie möglich Informationen liefern, um dem Client zu helfen, das Problem zu verstehen und zu beheben
-    * Beispiel: Bei einem `400 Bad Request` sollte die API nicht nur den Statuscode zurückgeben, sondern auch eine Fehlermeldung und ggf. Details zu den fehlerhaften Feldern
-    * Dies kann in der Antwort im Body als JSON-Objekt erfolgen, das Informationen über den Fehler enthält
-    * **Konsistent modellieren**: Errors sollten ebenso wie die erfolgreichen Antworten konsistent modelliert werden
-    * Beispiel:
-        ```json
-        {
-          "status": "error",
-          "message": "Ungültige Anfrage",
-          "errors": [
-            {
-              "field": "email",
-              "type": "invalid_format",
-              "message": "E-Mail-Adresse ist ungültig"
-            },
-            {
-              "field": "password",
-              "type": "required",
-              "message": "Passwort muss mindestens 8 Zeichen lang sein"
-            }
-          ]
-        }
-        ```
+✅ **Ein Request durchläuft mehrere Schichten**: URL zerlegen, Namen per DNS auflösen, Verbindung per TCP und TLS aufbauen, dann HTTP sprechen.
+
+✅ **Die URL** besteht aus Schema, Host, Port, Pfad, Query und Fragment. Schema, Host und Port bilden den Origin.
+
+✅ **IP** stellt Pakete ohne Garantie zu, **TCP** macht daraus eine zuverlässige Verbindung, **TLS** verschlüsselt sie.
+
+✅ **HTTP ist zustandslos** und folgt dem Muster Anfrage und Antwort, jeweils mit Startzeile, Headern und optionalem Body.
+
+✅ **Methoden** unterscheiden sich darin, ob sie sicher und idempotent sind. GET ändert nie Daten.
+
+✅ **Statuscodes** verraten ihre Klasse an der ersten Ziffer: 2xx Erfolg, 3xx Weiterleitung, 4xx Fehler des Clients, 5xx Fehler des Servers.
+
+✅ **Content-Type und Accept** handeln das Format aus. Cookies bringen Zustand in HTTP und brauchen `HttpOnly`, `Secure` und `SameSite`.
+
+✅ **REST** nutzt HTTP konsequent: Ressourcen als Nomen in der URL, Aktionen über Methoden, Ergebnisse über Statuscodes. Eine API ist ein Vertrag, den Breaking Changes brechen.
