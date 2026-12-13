@@ -14,19 +14,20 @@ RUN apk add --no-cache \
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
-COPY package.json yarn.lock ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')"
 COPY ./scripts ./scripts
-RUN yarn install
+RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Start dev server in background and generate PDF first
-RUN yarn start & \
+RUN pnpm start & \
     sleep 20 && \
-    yarn build:pdf && \
+    pnpm build:pdf && \
     pkill -f "docusaurus start"
 
 # Build the Docusaurus site (this will copy static/ including the PDF to build/)
-RUN yarn build
+RUN pnpm build
 
 FROM nginx:alpine
 RUN apk add --no-cache apache2-utils \
